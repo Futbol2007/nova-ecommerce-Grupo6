@@ -1,14 +1,49 @@
-export function Cabecera() {
+import { useState, type FormEvent, type ReactNode } from 'react'
+import { Logo } from './Logo'
+import { IconoLupa } from './IconoLupa'
+
+interface Props {
+  /** Se llama al enviar el buscador de la cabecera. */
+  alBuscar: (termino: string) => void
+  /** Menú de colecciones (u otra navegación) bajo la cabecera. */
+  children?: ReactNode
+}
+
+export function Cabecera({ alBuscar, children }: Props) {
+  const [termino, setTermino] = useState('')
+
+  const enviar = (evento: FormEvent<HTMLFormElement>) => {
+    evento.preventDefault()
+    alBuscar(termino)
+  }
+
   return (
     <header className="cabecera">
-      <div className="contenedor cabecera__fila">
-        <a href="/" className="marca" aria-label="NOVA Tecnología, inicio">
-          <span className="marca__barra" aria-hidden="true" />
-          NOVA
-          <span className="marca__sub">Tecnología</span>
-        </a>
-        <p className="cabecera__aviso">Tienda de práctica · Precios en USD</p>
+      <div className="barra-superior">
+        <div className="contenedor barra-superior__fila">
+          <span>Compra de práctica · Precios en USD</span>
+          <a href="https://github.com/Sperezz33/nova-ecommerce#readme" target="_blank" rel="noreferrer">
+            Proyecto del curso / 10 exposiciones
+          </a>
+        </div>
       </div>
+
+      <div className="contenedor cabecera__fila">
+        <Logo />
+        <form className="cabecera__buscador" role="search" onSubmit={enviar}>
+          <IconoLupa />
+          <input
+            type="text"
+            aria-label="Buscar en la tienda"
+            placeholder="Busca un producto, una marca…"
+            value={termino}
+            onChange={(e) => setTermino(e.target.value)}
+          />
+        </form>
+        <div className="cabecera__acciones" />
+      </div>
+
+      {children}
     </header>
   )
 }

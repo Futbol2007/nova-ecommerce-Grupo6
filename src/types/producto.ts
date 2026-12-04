@@ -37,10 +37,20 @@ export interface RespuestaPaginada<T> {
 /** Atajo para la respuesta de los endpoints de productos. */
 export type RespuestaProductos = RespuestaPaginada<Producto>
 
-/** Parámetros con los que la interfaz pide una página del catálogo. */
+/** Colecciones de la tienda (menú principal y filtro "Colección"). */
+export type ColeccionId = 'accesorios' | 'smartphones' | 'portatiles' | 'tablets' | 'todo'
+
+/** Opciones del filtro "Ordenar". */
+export type OrdenCatalogo = 'original' | 'precio-asc' | 'precio-desc' | 'nombre-asc'
+
+/** Lo que la interfaz pide al catálogo. */
 export interface ConsultaCatalogo {
-  /** Texto a buscar. Vacío = todo el catálogo. */
+  /** Texto a buscar. Vacío = sin búsqueda. */
   termino: string
+  coleccion: ColeccionId
+  orden: OrdenCatalogo
+  /** Precio máximo en USD. `null` = sin límite. */
+  precioMaximo: number | null
   /** Página empezando en 1. */
   pagina: number
   /** Productos por página. */

@@ -19,10 +19,11 @@ type Respuesta =
   | { clave: string; error: string }
 
 /**
- * Hook del catálogo: la vista le dice QUÉ quiere (término, página) y el hook
- * se encarga de CÓMO conseguirlo (petición, estados y cancelación).
+ * Hook del catálogo: la vista le dice QUÉ quiere (término, colección, orden,
+ * precio, página) y el hook se encarga de CÓMO conseguirlo (petición, estados
+ * y cancelación).
  *
- * Cada vez que cambia el término, la página o se pide reintentar, el efecto:
+ * Cada vez que cambia la consulta o se pide reintentar, el efecto:
  *   1. crea un AbortController,
  *   2. lanza la petición con su signal,
  *   3. en la limpieza aborta la petición anterior.
@@ -31,17 +32,21 @@ type Respuesta =
  * "cargando" no se guarda: se deduce. Si la última respuesta no corresponde a
  * la consulta actual, todavía estamos esperando la nueva.
  */
-export function useCatalogo({ termino, pagina, porPagina }: ConsultaCatalogo): ResultadoCatalogo {
+export function useCatalogo(consulta: ConsultaCatalogo): ResultadoCatalogo {
+  const { termino, coleccion, orden, precioMaximo, pagina, porPagina } = consulta
   const [respuesta, setRespuesta] = useState<Respuesta | null>(null)
   // Cambiar este número vuelve a disparar el efecto sin cambiar la consulta.
   const [intento, setIntento] = useState(0)
 
-  const clave = JSON.stringify([termino, pagina, porPagina, intento])
+  const clave = JSON.stringify([termino, coleccion, orden, precioMaximo, pagina, porPagina, intento])
 
   useEffect(() => {
     const controlador = new AbortController()
 
-    obtenerProductos({ termino, pagina, porPagina }, controlador.signal)
+    obtenerProductos(
+      { termino, coleccion, orden, precioMaximo, pagina, porPagina },
+      controlador.signal,
+    )
       .then((datos) => {
         if (controlador.signal.aborted) return
         setRespuesta({ clave, datos })
@@ -56,7 +61,7 @@ export function useCatalogo({ termino, pagina, porPagina }: ConsultaCatalogo): R
       })
 
     return () => controlador.abort()
-  }, [clave, termino, pagina, porPagina])
+  }, [clave, termino, coleccion, orden, precioMaximo, pagina, porPagina])
 
   const reintentar = useCallback(() => setIntento((n) => n + 1), [])
 

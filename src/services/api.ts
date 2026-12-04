@@ -1,4 +1,5 @@
-import type { ConsultaCatalogo, RespuestaProductos } from '../types/producto'
+import { categoriaDe } from '../features/catalogo/colecciones'
+import type { ConsultaCatalogo, OrdenCatalogo, Producto, RespuestaProductos } from '../types/producto'
 
 /** Base de la API educativa. Todos los servicios parten de aquí. */
 export const API_BASE_URL = 'https://dummyjson.com'
@@ -48,24 +49,58 @@ export async function pedirJson<T>(
 const CAMPOS_CATALOGO =
   'id,title,description,category,price,discountPercentage,rating,stock,brand,thumbnail,images'
 
+const ORDEN_API: Record<OrdenCatalogo, Parametros> = {
+  original: {},
+  'precio-asc': { sortBy: 'price', order: 'asc' },
+  'precio-desc': { sortBy: 'price', order: 'desc' },
+  'nombre-asc': { sortBy: 'title', order: 'asc' },
+}
+
 /**
- * Servicio de productos.
- * - Con término: GET /products/search?q=phone&limit=6&skip=0
- * - Sin término: GET /products?limit=6&skip=6
+ * Servicio de productos. Elige el endpoint según la consulta:
+ * - Con término:    GET /products/search?q=phone&limit=8&skip=0
+ * - Con colección:  GET /products/category/smartphones?limit=8&skip=8
+ * - Todo:           GET /products?limit=8&skip=8
+ *
+ * DummyJSON no sabe combinar búsqueda + categoría ni filtrar por precio. En
+ * esos casos se pide la lista completa (limit=0) y se filtra y pagina aquí,
+ * devolviendo la MISMA forma { products, total, skip, limit }. Así la vista y
+ * el hook no cambian.
  */
-export function obtenerProductos(
-  { termino, pagina, porPagina }: ConsultaCatalogo,
+export async function obtenerProductos(
+  { termino, coleccion, orden, precioMaximo, pagina, porPagina }: ConsultaCatalogo,
   signal?: AbortSignal,
 ): Promise<RespuestaProductos> {
-  const paginacion = {
-    limit: porPagina,
-    skip: (pagina - 1) * porPagina,
-    select: CAMPOS_CATALOGO,
-  }
   const texto = termino.trim()
+  const categoria = categoriaDe(coleccion)
+  const skip = (pagina - 1) * porPagina
+  const base: Parametros = { select: CAMPOS_CATALOGO, ...ORDEN_API[orden] }
 
+  let ruta = '/products'
   if (texto) {
-    return pedirJson<RespuestaProductos>('/products/search', { q: texto, ...paginacion }, signal)
+    ruta = '/products/search'
+    base.q = texto
+  } else if (categoria) {
+    ruta = `/products/category/${encodeURIComponent(categoria)}`
   }
-  return pedirJson<RespuestaProductos>('/products', paginacion, signal)
+
+  const filtrarAqui = precioMaximo !== null || (texto !== '' && categoria !== null)
+
+  if (!filtrarAqui) {
+    // Paginación del servidor: solo viajan los productos de esta página.
+    return pedirJson<RespuestaProductos>(ruta, { ...base, limit: porPagina, skip }, signal)
+  }
+
+  const todo = await pedirJson<RespuestaProductos>(ruta, { ...base, limit: 0 }, signal)
+  const filtrados = todo.products.filter(
+    (p: Producto) =>
+      (!texto || !categoria || p.category === categoria) &&
+      (precioMaximo === null || p.price <= precioMaximo),
+  )
+  return {
+    products: filtrados.slice(skip, skip + porPagina),
+    total: filtrados.length,
+    skip,
+    limit: porPagina,
+  }
 }

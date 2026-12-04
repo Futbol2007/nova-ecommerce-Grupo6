@@ -95,7 +95,7 @@ type RespuestaProductos = RespuestaPaginada<Producto>
 | ---------------------------------------- | ------------------------------------------------------------------------------ |
 | `API_BASE_URL`                           | `https://dummyjson.com`                                                        |
 | `pedirJson<T>(ruta, parametros, signal)` | GET genérico: codifica parámetros, comprueba `response.ok`, acepta `AbortSignal` |
-| `obtenerProductos(consulta, signal)`     | Página del catálogo (`/products` o `/products/search`)                         |
+| `obtenerProductos(consulta, signal)`     | Página del catálogo (`/products`, `/products/search` o `/products/category/…`) |
 | `ErrorHttp`                              | Error con el código HTTP en `.estado`                                          |
 
 Ejemplo para otro grupo (p. ej. detalle):
@@ -107,16 +107,44 @@ import type { Producto } from '../../types/producto'
 const producto = await pedirJson<Producto>(`/products/${id}`, {}, signal)
 ```
 
-### `src/features/catalogo/useCatalogo.ts`
+### Consulta del catálogo
 
 ```ts
+type ColeccionId = 'accesorios' | 'smartphones' | 'portatiles' | 'tablets' | 'todo'
+type OrdenCatalogo = 'original' | 'precio-asc' | 'precio-desc' | 'nombre-asc'
+
+interface ConsultaCatalogo {
+  termino: string
+  coleccion: ColeccionId
+  orden: OrdenCatalogo
+  precioMaximo: number | null   // null = sin límite
+  pagina: number                // desde 1
+  porPagina: number             // 8 en la tienda
+}
+```
+
+Colecciones ↔ categorías de DummyJSON (`src/features/catalogo/colecciones.ts`):
+Accesorios = `mobile-accessories`, Smartphones = `smartphones`, Portátiles = `laptops`,
+Tablets = `tablets`, Todo el catálogo = todas.
+
+### Hooks del catálogo
+
+```ts
+// Estado de los filtros (vive en App.tsx y lo comparten cabecera, menú, banners y catálogo)
+const control = useFiltrosCatalogo()
+control.filtros            // lo solicitado: { termino, coleccion, orden, precioMaximo, pagina }
+control.texto              // lo escrito en el buscador (pasa a `termino` tras 350 ms)
+control.cambiarColeccion('smartphones')
+control.restablecer()
+
+// Datos
 const { productos, total, totalPaginas, estado, error, reintentar } =
-  useCatalogo({ termino, pagina, porPagina: 6 })
+  useCatalogo({ ...control.filtros, porPagina: 8 })
 // estado: 'cargando' | 'exito' | 'error'
 ```
 
 Otros: `formatearPrecio(valor)` en `src/components/formato.ts` ("USD 99,99").
-La última búsqueda se guarda en `localStorage` con la clave `nova:ultima-busqueda`.
+Los filtros se guardan en `localStorage` con la clave `nova:ultima-busqueda`.
 Si guardan algo en `localStorage`, usen el prefijo `nova:`.
 
 ---
