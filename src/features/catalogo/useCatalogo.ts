@@ -1,0 +1,76 @@
+import { useCallback, useEffect, useState } from 'react'
+import { obtenerProductos } from '../../services/api'
+import type { ConsultaCatalogo, Producto, RespuestaProductos } from '../../types/producto'
+
+export type EstadoPeticion = 'cargando' | 'exito' | 'error'
+
+export interface ResultadoCatalogo {
+  productos: Producto[]
+  total: number
+  totalPaginas: number
+  estado: EstadoPeticion
+  error: string | null
+  reintentar: () => void
+}
+
+/** Lo que devolvió la última petición terminada, marcado con la consulta que la originó. */
+type Respuesta =
+  | { clave: string; datos: RespuestaProductos }
+  | { clave: string; error: string }
+
+/**
+ * Hook del catálogo: la vista le dice QUÉ quiere (término, página) y el hook
+ * se encarga de CÓMO conseguirlo (petición, estados y cancelación).
+ *
+ * Cada vez que cambia el término, la página o se pide reintentar, el efecto:
+ *   1. crea un AbortController,
+ *   2. lanza la petición con su signal,
+ *   3. en la limpieza aborta la petición anterior.
+ * Así una respuesta vieja (lenta) nunca pisa a la más reciente.
+ *
+ * "cargando" no se guarda: se deduce. Si la última respuesta no corresponde a
+ * la consulta actual, todavía estamos esperando la nueva.
+ */
+export function useCatalogo({ termino, pagina, porPagina }: ConsultaCatalogo): ResultadoCatalogo {
+  const [respuesta, setRespuesta] = useState<Respuesta | null>(null)
+  // Cambiar este número vuelve a disparar el efecto sin cambiar la consulta.
+  const [intento, setIntento] = useState(0)
+
+  const clave = JSON.stringify([termino, pagina, porPagina, intento])
+
+  useEffect(() => {
+    const controlador = new AbortController()
+
+    obtenerProductos({ termino, pagina, porPagina }, controlador.signal)
+      .then((datos) => {
+        if (controlador.signal.aborted) return
+        setRespuesta({ clave, datos })
+      })
+      .catch((causa: unknown) => {
+        // Una petición cancelada no es un error: la reemplazó otra más nueva.
+        if (controlador.signal.aborted) return
+        setRespuesta({
+          clave,
+          error: causa instanceof Error ? causa.message : 'Error desconocido.',
+        })
+      })
+
+    return () => controlador.abort()
+  }, [clave, termino, pagina, porPagina])
+
+  const reintentar = useCallback(() => setIntento((n) => n + 1), [])
+
+  const vigente = respuesta?.clave === clave ? respuesta : null
+  const estado: EstadoPeticion = !vigente ? 'cargando' : 'error' in vigente ? 'error' : 'exito'
+  const datos = vigente && 'datos' in vigente ? vigente.datos : null
+  const total = datos?.total ?? 0
+
+  return {
+    productos: datos?.products ?? [],
+    total,
+    totalPaginas: Math.max(1, Math.ceil(total / porPagina)),
+    estado,
+    error: vigente && 'error' in vigente ? vigente.error : null,
+    reintentar,
+  }
+}
