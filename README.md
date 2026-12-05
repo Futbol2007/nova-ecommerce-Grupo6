@@ -149,6 +149,37 @@ Si guardan algo en `localStorage`, usen el prefijo `nova:`.
 
 ---
 
+### Espacios en la tarjeta de producto (grupos 2, 8 y 9)
+
+`TarjetaProducto` (`src/features/catalogo/TarjetaProducto.tsx`) tiene dos huecos
+opcionales para que **nadie tenga que editar la tarjeta**:
+
+| Prop          | Dónde aparece                              | Para quién                                   |
+| ------------- | ------------------------------------------ | -------------------------------------------- |
+| `acciones`    | Junto al precio (se acomodan en fila)      | Grupo 2 (Agregar) y grupo 8 (Comparar)       |
+| `sobreImagen` | Esquina superior derecha de la imagen      | Grupo 9 (botón de favorito)                  |
+
+Cada grupo crea su botón **en su propia carpeta** y solo lo pasa desde
+`src/features/catalogo/Catalogo.tsx`, donde se dibujan las tarjetas:
+
+```tsx
+<TarjetaProducto
+  producto={producto}
+  sobreImagen={<BotonFavorito producto={producto} />}   // grupo 9
+  acciones={
+    <>
+      <BotonAgregar producto={producto} />              {/* grupo 2 */}
+      <BotonComparar producto={producto} />             {/* grupo 8 */}
+    </>
+  }
+/>
+```
+
+Si dos grupos tocan esa misma línea, el conflicto es de una sola línea y se
+resuelve dejando los dos botones dentro del fragmento `<>…</>`.
+
+---
+
 ## 4. Cómo contribuir (fork + pull request)
 
 1. **Fork**: en GitHub, botón *Fork* de este repositorio.
