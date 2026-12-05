@@ -2,6 +2,7 @@ import { useCatalogo } from './useCatalogo'
 import type { ControlFiltros } from './useFiltrosCatalogo'
 import { BarraFiltros } from './BarraFiltros'
 import { TarjetaProducto } from './TarjetaProducto'
+import { BotonAgregar } from '../carrito/BotonAgregar'
 import { PaginacionCatalogo } from './PaginacionCatalogo'
 import {
   ErrorCatalogo,
@@ -45,7 +46,7 @@ export function Catalogo({ control }: { control: ControlFiltros }) {
           <ul className="catalogo__grid">
             {productos.map((producto) => (
               <li key={producto.id}>
-                <TarjetaProducto producto={producto} />
+                <TarjetaProducto producto={producto} acciones={<BotonAgregar producto={producto} />} />
               </li>
             ))}
           </ul>

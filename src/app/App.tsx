@@ -6,6 +6,8 @@ import { Destacados } from '../features/catalogo/Destacados'
 import { MenuColecciones } from '../features/catalogo/MenuColecciones'
 import { useFiltrosCatalogo } from '../features/catalogo/useFiltrosCatalogo'
 import { Checkout } from '../features/checkout/Checkout'
+import { CarritoProvider } from '../features/carrito/CarritoProvider'
+import { BotonBolsa } from '../features/carrito/BotonBolsa'
 
 /** Temporal hasta que el grupo 4 agregue rutas: la URL con #checkout muestra la compra. */
 const enCheckout = () => window.location.hash === '#checkout'
@@ -30,8 +32,10 @@ export default function App() {
   }, [])
 
   return (
-    <>
+    // Grupo 2: el carrito envuelve todas las vistas (cabecera, catálogo y checkout).
+    <CarritoProvider>
       <Cabecera
+        acciones={<BotonBolsa />}
         alBuscar={(termino) => {
           control.buscarEnTienda(termino)
           irAlCatalogo()
@@ -52,6 +56,6 @@ export default function App() {
       </main>
 
       <PiePagina />
-    </>
+    </CarritoProvider>
   )
 }
