@@ -1,0 +1,106 @@
+/* Estilos del checkout (grupo 3). Usa las variables de styles/global.css. */
+.checkout {
+  padding-block: 2rem 3rem;
+}
+
+.checkout__titulo,
+.checkout__confirmacion h1 {
+  font-family: var(--fuente-titulo);
+  font-size: 2rem;
+  margin-bottom: 0.5rem;
+}
+
+.checkout__aviso-practica {
+  margin-block: 0.75rem 1.5rem;
+  padding: 0.6rem 0.9rem;
+  background: var(--lila);
+  font-size: 0.9rem;
+}
+
+.checkout__columnas {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 2rem;
+  align-items: start;
+}
+
+.checkout__formulario {
+  display: grid;
+  gap: 1rem;
+}
+
+.checkout__campo {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.checkout__campo label,
+.checkout__campo legend {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.checkout__campo input:not([type='radio']) {
+  min-height: 2.6rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--linea);
+  border-radius: 2px;
+  font: inherit;
+}
+
+.checkout__campo input[aria-invalid='true'] {
+  border-color: var(--error);
+}
+
+fieldset.checkout__campo label {
+  font-weight: 400;
+}
+
+.checkout__error,
+.checkout__error-envio {
+  color: var(--error);
+  font-size: 0.85rem;
+}
+
+.checkout__resumen,
+.checkout__confirmacion {
+  padding: 1.25rem;
+  background: var(--gris);
+}
+
+.checkout__resumen h2 {
+  font-family: var(--fuente-titulo);
+  font-size: 1.4rem;
+  margin-bottom: 0.75rem;
+}
+
+.checkout__resumen li,
+.checkout__confirmacion li,
+.checkout__total {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.4rem;
+}
+
+.checkout__total {
+  margin-top: 0.5rem;
+  border-top: 1px solid var(--linea);
+  font-weight: 700;
+}
+
+.checkout__confirmacion {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 36rem;
+  margin: 2rem auto 3rem;
+}
+
+@media (max-width: 760px) {
+  .checkout__columnas {
+    grid-template-columns: 1fr;
+  }
+}

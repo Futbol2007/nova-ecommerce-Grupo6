@@ -1,9 +1,14 @@
+import { useEffect, useState } from 'react'
 import { Cabecera } from '../components/Cabecera'
 import { PiePagina } from '../components/PiePagina'
 import { Catalogo } from '../features/catalogo/Catalogo'
 import { Destacados } from '../features/catalogo/Destacados'
 import { MenuColecciones } from '../features/catalogo/MenuColecciones'
 import { useFiltrosCatalogo } from '../features/catalogo/useFiltrosCatalogo'
+import { Checkout } from '../features/checkout/Checkout'
+
+/** Temporal hasta que el grupo 4 agregue rutas: la URL con #checkout muestra la compra. */
+const enCheckout = () => window.location.hash === '#checkout'
 
 const irAlCatalogo = () =>
   document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -16,6 +21,13 @@ const irAlCatalogo = () =>
  */
 export default function App() {
   const control = useFiltrosCatalogo()
+  const [mostrarCheckout, setMostrarCheckout] = useState(enCheckout)
+
+  useEffect(() => {
+    const alCambiar = () => setMostrarCheckout(enCheckout())
+    window.addEventListener('hashchange', alCambiar)
+    return () => window.removeEventListener('hashchange', alCambiar)
+  }, [])
 
   return (
     <>
@@ -29,8 +41,14 @@ export default function App() {
       </Cabecera>
 
       <main id="inicio" className="contenedor">
-        <Destacados alElegir={control.mostrarColeccion} />
-        <Catalogo control={control} />
+        {mostrarCheckout ? (
+          <Checkout />
+        ) : (
+          <>
+            <Destacados alElegir={control.mostrarColeccion} />
+            <Catalogo control={control} />
+          </>
+        )}
       </main>
 
       <PiePagina />
