@@ -1,0 +1,18 @@
+/* Enlaces de la tarjeta a la ficha (grupo 4)*/
+
+/* El enlace de la imagen ocupa toda la caja, para que img conserve su height: 100%. */
+.tarjeta__enlace-imagen {
+  display: block;
+  height: 100%;
+}
+
+/* El título enlaza a la ficha: se ve como texto y se subraya al pasar o enfocar. */
+.tarjeta__titulo a {
+  text-decoration: none;
+}
+
+.tarjeta__titulo a:hover,
+.tarjeta__titulo a:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
