@@ -10,6 +10,7 @@ import { Checkout } from '../features/checkout/Checkout'
 import { CarritoProvider } from '../features/carrito/CarritoProvider'
 import { BotonBolsa } from '../features/carrito/BotonBolsa'
 import { DetalleProducto } from '../features/detalle/DetalleProducto'
+import { Favoritos } from '../features/detalle/Favoritos'
 import { FavoritosProvider } from '../features/detalle/FavoritosProvider'
 
 /**
@@ -53,6 +54,7 @@ export default function App() {
             />
             <Route path="/producto/:id" element={<DetalleProducto />} />
             <Route path="/pago" element={<Checkout />} />
+            <Route path="/favoritos" element={<Favoritos />} />
           </Routes>
         </main>
 

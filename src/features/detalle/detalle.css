@@ -196,3 +196,29 @@
   outline: 2px solid var(--azul);
   outline-offset: 2px;
 }
+
+/* ---------- Vista de favoritos ---------- */
+.favoritos {
+  display: grid;
+  gap: 1.25rem;
+  padding-block: 2rem 3rem;
+}
+
+/* Mismo estilo que el título del catálogo, pero es h1: es el título de la página. */
+.favoritos__titulo {
+  font-family: var(--fuente-titulo);
+  font-size: 2.25rem;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+/* Aviso de éxito parcial: discreto, encima de la lista. */
+.favoritos__parcial {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+  color: var(--tinta-suave);
+}
