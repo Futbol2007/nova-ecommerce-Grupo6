@@ -149,15 +149,15 @@ Si guardan algo en `localStorage`, usen el prefijo `nova:`.
 
 ---
 
-### Espacios en la tarjeta de producto (grupos 2, 8 y 9)
+### Espacios en la tarjeta de producto
 
 `TarjetaProducto` (`src/features/catalogo/TarjetaProducto.tsx`) tiene dos huecos
-opcionales para que **nadie tenga que editar la tarjeta**:
+opcionales para que **nadie tenga que editar la tarjeta** al agregarle botones:
 
 | Prop          | Dónde aparece                              | Para quién                                   |
 | ------------- | ------------------------------------------ | -------------------------------------------- |
-| `acciones`    | Junto al precio (se acomodan en fila)      | Grupo 2 (Agregar) y grupo 8 (Comparar)       |
-| `sobreImagen` | Esquina superior derecha de la imagen      | Grupo 9 (botón de favorito)                  |
+| `acciones`    | Junto al precio (se acomodan en fila)      | Grupo 2 (botón Agregar, ya integrado)        |
+| `sobreImagen` | Esquina superior derecha de la imagen      | Grupo 4 (favorito, opcional en el catálogo)  |
 
 Cada grupo crea su botón **en su propia carpeta** y solo lo pasa desde
 `src/features/catalogo/Catalogo.tsx`, donde se dibujan las tarjetas:
@@ -165,18 +165,19 @@ Cada grupo crea su botón **en su propia carpeta** y solo lo pasa desde
 ```tsx
 <TarjetaProducto
   producto={producto}
-  sobreImagen={<BotonFavorito producto={producto} />}   // grupo 9
-  acciones={
-    <>
-      <BotonAgregar producto={producto} />              {/* grupo 2 */}
-      <BotonComparar producto={producto} />             {/* grupo 8 */}
-    </>
-  }
+  sobreImagen={<BotonFavorito id={producto.id} />}   // grupo 4 (opcional)
+  acciones={<BotonAgregar producto={producto} />}    // grupo 2
 />
 ```
 
-Si dos grupos tocan esa misma línea, el conflicto es de una sola línea y se
-resuelve dejando los dos botones dentro del fragmento `<>…</>`.
+Si se necesita más de un botón en el mismo espacio, se agrupan en un
+fragmento: `acciones={<><BotonA /><BotonB /></>}`.
+
+### Favoritos
+
+Los favoritos los implementa el **grupo 4**: una lista de IDs numéricos en
+`localStorage` con la clave `nova:favoritos` (por ejemplo `[99, 121, 7]`) y un
+solo hook para leerla y cambiarla.
 
 ---
 
@@ -229,10 +230,9 @@ resuelve dejando los dos botones dentro del fragmento `<>…</>`.
 | 4         | Navegación, detalle y rendering                   | `features/detalle`   |
 | 5         | Autenticación y sesiones de prueba                | `features/cuenta`    |
 | 6         | Performance web y medición reproducible           | `docs/`              |
-| 7         | Pruebas automatizadas con Playwright              | `tests/`             |
-| Tema 8    | Comparador de productos                           | por definir          |
-| Tema 9    | Favoritos y persistencia local                    | por definir          |
-| Tema 10   | Historial de vistos y recomendaciones             | por definir          |
+
+Son 6 grupos. Los temas 7 a 10 de la guía (Playwright, comparador, favoritos
+como tema aparte e historial) no se desarrollan en este proyecto.
 
 ---
 

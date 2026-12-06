@@ -10,20 +10,20 @@ interface Props {
   producto: Producto
   /**
    * Espacio junto al precio para botones de otros grupos
-   * (grupo 2: Agregar a la bolsa · grupo 8: Comparar).
+   * (grupo 2: Agregar a la bolsa).
    */
   acciones?: ReactNode
   /**
    * Espacio en la esquina superior derecha de la imagen
-   * (grupo 9: botón de favorito).
+   * (grupo 4: botón de favorito, opcional).
    */
   sobreImagen?: ReactNode
 }
 
 /**
- * Tarjeta del catálogo. No sabe nada de carrito, comparador ni favoritos:
+ * Tarjeta del catálogo. No sabe nada de carrito ni de favoritos:
  * cada grupo crea su componente en su carpeta y lo pasa por `acciones` o
- * `sobreImagen` desde Catalogo.tsx. Así nadie edita este archivo.
+ * `sobreImagen` desde Catalogo.tsx, sin editar este archivo.
  */
 export function TarjetaProducto({ producto, acciones, sobreImagen }: Props) {
   return (

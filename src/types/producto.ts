@@ -2,7 +2,7 @@
  * Contratos compartidos del catálogo (definidos por el grupo 1).
  *
  * Reflejan la forma de los datos que devuelve DummyJSON. Los demás grupos
- * (carrito, detalle, favoritos, comparador…) deben reutilizar estos tipos en
+ * (carrito, checkout, detalle, favoritos…) deben reutilizar estos tipos en
  * lugar de declarar los suyos, para que todos hablen del mismo "Producto".
  */
 

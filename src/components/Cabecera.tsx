@@ -25,7 +25,7 @@ export function Cabecera({ alBuscar, children, acciones }: Props) {
         <div className="contenedor barra-superior__fila">
           <span>Compra de práctica · Precios en USD</span>
           <a href="https://github.com/Sperezz33/nova-ecommerce#readme" target="_blank" rel="noreferrer">
-            Proyecto del curso / 10 exposiciones
+            Proyecto del curso / 6 exposiciones
           </a>
         </div>
       </div>
