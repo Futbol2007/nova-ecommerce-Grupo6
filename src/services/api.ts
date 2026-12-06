@@ -22,11 +22,13 @@ type Parametros = Record<string, string | number>
  * - Codifica los parámetros con URLSearchParams (espacios, tildes, &, etc.).
  * - Comprueba response.ok: fetch NO falla con 404 o 500, hay que revisarlo.
  * - Acepta un AbortSignal para poder cancelar la petición.
+ * - Cabeceras opcionales (grupo 5: Authorization en GET /auth/me).
  */
 export async function pedirJson<T>(
   ruta: string,
   parametros: Parametros = {},
   signal?: AbortSignal,
+  cabeceras?: HeadersInit,
 ): Promise<T> {
   const url = new URL(ruta, API_BASE_URL)
   const busqueda = new URLSearchParams()
@@ -35,7 +37,7 @@ export async function pedirJson<T>(
   }
   url.search = busqueda.toString()
 
-  const respuesta = await fetch(url, { signal })
+  const respuesta = await fetch(url, { signal, headers: cabeceras })
   if (!respuesta.ok) {
     throw new ErrorHttp(
       respuesta.status,

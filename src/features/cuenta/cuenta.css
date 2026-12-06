@@ -1,0 +1,197 @@
+/* Estilos de cuenta / sesión (grupo 5). Usa las variables de styles/global.css. */
+
+.boton-cuenta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.3rem;
+  border: 0;
+  background: none;
+  color: var(--tinta);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.boton-cuenta[aria-current='page'] {
+  color: var(--azul);
+}
+
+.cuenta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: min(560px, calc(100dvh - 12rem));
+  margin-block: 1.5rem 2.5rem;
+  border: 1px solid var(--linea);
+  overflow: hidden;
+}
+
+.cuenta__panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 2.5rem 2.25rem;
+  background: var(--azul);
+  color: #fff;
+}
+
+.cuenta__panel-sobre {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.9;
+}
+
+.cuenta__panel-titulo {
+  font-family: var(--fuente-titulo);
+  font-size: clamp(2.4rem, 4vw, 3.4rem);
+  font-weight: 700;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+.cuenta__panel-texto {
+  max-width: 22rem;
+  font-size: 1.05rem;
+  line-height: 1.45;
+  opacity: 0.95;
+}
+
+.cuenta__panel-pie {
+  margin-top: auto;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+.cuenta__contenido {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.5rem;
+  padding: 2.5rem 2.25rem;
+  background: var(--fondo);
+}
+
+.cuenta__formulario,
+.cuenta__perfil {
+  display: grid;
+  gap: 0.9rem;
+  max-width: 26rem;
+}
+
+.cuenta__sobre {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--tinta-suave);
+}
+
+.cuenta__titulo {
+  font-family: var(--fuente-titulo);
+  font-size: clamp(2rem, 3.5vw, 2.6rem);
+  font-weight: 700;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+.cuenta__ayuda,
+.cuenta__correo {
+  color: var(--tinta-suave);
+  font-size: 0.95rem;
+}
+
+.cuenta__campo {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.cuenta__campo label {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.cuenta__campo input {
+  min-height: 2.6rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--linea);
+  border-radius: 2px;
+  background: var(--fondo);
+}
+
+.cuenta__campo input:disabled {
+  background: var(--gris);
+  color: var(--tinta-suave);
+}
+
+.cuenta__accion {
+  width: 100%;
+  justify-content: center;
+  margin-top: 0.35rem;
+}
+
+.cuenta__accion:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.cuenta__error {
+  color: var(--error);
+  font-size: 0.9rem;
+}
+
+.cuenta__avatar {
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 999px;
+  object-fit: cover;
+  background: var(--gris-imagen);
+}
+
+.cuenta__enlaces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
+}
+
+.cuenta__enlace {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--tinta);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.cuenta__enlace:hover {
+  color: var(--azul);
+}
+
+.cuenta__aviso {
+  max-width: 26rem;
+  color: var(--tinta-suave);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+@media (max-width: 760px) {
+  .cuenta {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+
+  .cuenta__panel {
+    min-height: 220px;
+    padding: 1.75rem 1.4rem;
+  }
+
+  .cuenta__contenido {
+    padding: 1.75rem 1.4rem 2rem;
+  }
+}

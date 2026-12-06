@@ -219,6 +219,14 @@ select {
   padding-block: 1.4rem;
 }
 
+/* Espacio compartido de la cabecera (favoritos, cuenta, bolsa). */
+.cabecera__acciones {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.35rem;
+}
+
 .cabecera__buscador {
   display: flex;
   align-items: center;
@@ -766,6 +774,22 @@ select {
 
   .cabecera__acciones {
     display: none;
+  }
+
+  /* Si hay cualquier botón/enlace en acciones, caben junto al logo en móvil. */
+  .cabecera__fila:has(.cabecera__acciones > *) {
+    grid-template-columns: 1fr auto;
+  }
+
+  .cabecera__fila:has(.cabecera__acciones > *) .cabecera__buscador {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .cabecera__fila .cabecera__acciones:has(> *) {
+    display: flex;
+    grid-row: 1;
+    grid-column: 2;
   }
 
   .menu-colecciones__lista {
