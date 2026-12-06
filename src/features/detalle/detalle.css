@@ -222,3 +222,38 @@
   font-size: 0.9rem;
   color: var(--tinta-suave);
 }
+
+/* ---------- Acceso a favoritos en la cabecera ---------- */
+/* Mismo tamaño y forma que el botón de la bolsa, con el contador en naranja para distinguirlos. */
+.enlace-favoritos {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-right: 1rem;
+  padding: 0.3rem;
+  color: var(--tinta);
+  text-decoration: none;
+}
+
+.enlace-favoritos__contador {
+  display: grid;
+  place-items: center;
+  min-width: 1.75rem;
+  height: 1.75rem;
+  padding-inline: 0.4rem;
+  border-radius: 999px;
+  background: var(--naranja);
+  color: var(--tinta);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+/* En /favoritos el corazón de la cabecera se ve relleno. */
+.enlace-favoritos[aria-current='page'] .icono-corazon {
+  fill: currentColor;
+}
+
+.enlace-favoritos:focus-visible {
+  outline: 2px solid var(--azul);
+  outline-offset: 2px;
+}

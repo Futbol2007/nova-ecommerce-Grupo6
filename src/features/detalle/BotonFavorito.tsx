@@ -1,4 +1,5 @@
 import { useFavoritos } from './contextoFavoritos'
+import { IconoCorazon } from './IconoCorazon'
 import './detalle.css'
 
 interface Props {
@@ -42,14 +43,5 @@ export function BotonFavorito({ id, titulo, variante = 'detalle' }: Props) {
       <IconoCorazon />
       Guardar favorito
     </button>
-  )
-}
-
-/** Corazón decorativo: el relleno lo pone el CSS según aria-pressed. */
-function IconoCorazon() {
-  return (
-    <svg className="icono-corazon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
-      <path d="M12 20.5s-7.5-4.6-9.3-9.2C1.5 8.2 3.4 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.6 0 5.5 3.7 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z" />
-    </svg>
   )
 }

@@ -10,6 +10,7 @@ import { Checkout } from '../features/checkout/Checkout'
 import { CarritoProvider } from '../features/carrito/CarritoProvider'
 import { BotonBolsa } from '../features/carrito/BotonBolsa'
 import { DetalleProducto } from '../features/detalle/DetalleProducto'
+import { EnlaceFavoritos } from '../features/detalle/EnlaceFavoritos'
 import { Favoritos } from '../features/detalle/Favoritos'
 import { FavoritosProvider } from '../features/detalle/FavoritosProvider'
 
@@ -31,7 +32,13 @@ export default function App() {
       {/* Grupo 4: favoritos dentro del carrito, por encima de cabecera, rutas y pie. */}
       <FavoritosProvider>
         <Cabecera
-          acciones={<BotonBolsa />}
+          acciones={
+            <>
+              {/* Grupo 4: acceso a favoritos, a la izquierda de la bolsa. */}
+              <EnlaceFavoritos />
+              <BotonBolsa />
+            </>
+          }
           alBuscar={(termino) => {
             control.buscarEnTienda(termino)
             irAlCatalogo()
