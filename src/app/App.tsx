@@ -9,6 +9,7 @@ import { useFiltrosCatalogo } from '../features/catalogo/useFiltrosCatalogo'
 import { Checkout } from '../features/checkout/Checkout'
 import { CarritoProvider } from '../features/carrito/CarritoProvider'
 import { BotonBolsa } from '../features/carrito/BotonBolsa'
+import { DetalleProducto } from '../features/detalle/DetalleProducto'
 
 /**
  * Raíz de la aplicación.
@@ -47,6 +48,7 @@ export default function App() {
               </>
             }
           />
+          <Route path="/producto/:id" element={<DetalleProducto />} />
           <Route path="/pago" element={<Checkout />} />
         </Routes>
       </main>

@@ -1,4 +1,4 @@
-/* Ficha de producto (grupo 4) */
+/*Ficha de producto (grupo 4)*/
 
 /* Dos columnas en escritorio (imagen | información) y una en móvil. */
 .detalle {
@@ -49,4 +49,65 @@
     gap: 1.5rem;
     padding-block: 1.25rem 2rem;
   }
+}
+
+/* ---------- Ruta (breadcrumb) ---------- */
+.migas {
+  padding-top: 1.5rem;
+  font-size: 0.85rem;
+  color: var(--tinta-suave);
+}
+
+.migas ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+/* El separador "/" es decorativo: va en CSS para que el lector de pantalla no lo lea. */
+.migas li + li::before {
+  content: '/';
+  margin-right: 0.4rem;
+}
+
+.migas a {
+  color: var(--azul);
+  text-underline-offset: 2px;
+}
+
+.migas [aria-current='page'] {
+  color: var(--tinta);
+}
+
+/* ---------- Contenido de la ficha ---------- */
+.detalle__imagen img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.detalle__titulo {
+  font-family: var(--fuente-titulo);
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.detalle__precio {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.detalle__descripcion {
+  color: var(--tinta-suave);
+  line-height: 1.5;
+}
+
+.detalle__existencias {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.detalle__acciones {
+  margin-top: 0.5rem;
 }
