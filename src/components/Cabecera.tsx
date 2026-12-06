@@ -7,9 +7,11 @@ interface Props {
   alBuscar: (termino: string) => void
   /** Menú de colecciones (u otra navegación) bajo la cabecera. */
   children?: ReactNode
+  /** Botones a la derecha de la cabecera (grupo 2: bolsa; grupo 5: cuenta). */
+  acciones?: ReactNode
 }
 
-export function Cabecera({ alBuscar, children }: Props) {
+export function Cabecera({ alBuscar, children, acciones }: Props) {
   const [termino, setTermino] = useState('')
 
   const enviar = (evento: FormEvent<HTMLFormElement>) => {
@@ -40,7 +42,7 @@ export function Cabecera({ alBuscar, children }: Props) {
             onChange={(e) => setTermino(e.target.value)}
           />
         </form>
-        <div className="cabecera__acciones" />
+        <div className="cabecera__acciones">{acciones}</div>
       </div>
 
       {children}
