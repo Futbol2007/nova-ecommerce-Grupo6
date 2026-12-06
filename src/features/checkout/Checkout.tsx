@@ -1,18 +1,25 @@
+import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { AvisoPractica } from './AvisoPractica'
+import { Confirmacion } from './Confirmacion'
 import { ResumenBolsa } from './ResumenBolsa'
 import { esquemaCheckout, type DatosCheckout } from './esquemaCheckout'
+import { crearPedido, type PedidoConfirmado } from './servicioPedido'
 import { useBolsa } from './useBolsa'
 import './checkout.css'
 
 /**
  * Vista de compra (grupo 3).
- * Flujo: formulario → esquema Zod → (siguiente paso: POST /carts/add → confirmación).
- * Estados: Compra y Errores por campo.
+ * Flujo: formulario → esquema Zod → POST /carts/add → confirmación.
+ * Estados: Compra, Errores (por campo o del envío) y Confirmación.
  */
 export function Checkout() {
   const bolsa = useBolsa()
+  const [confirmado, setConfirmado] = useState<{ pedido: PedidoConfirmado; nombre: string } | null>(
+    null,
+  )
+  const [errorEnvio, setErrorEnvio] = useState<string | null>(null)
 
   const {
     register,
@@ -25,10 +32,20 @@ export function Checkout() {
   })
   const metodoEntrega = useWatch({ control, name: 'metodoEntrega' })
 
-  // Solo se llama si el esquema Zod aprobó los datos.
-  // Siguiente paso: enviar el pedido con POST /carts/add y mostrar la confirmación.
-  const enviar = (datos: DatosCheckout) => {
-    console.log('Datos válidos', datos)
+  // Mientras esta promesa no termine, isSubmitting es true y el botón se deshabilita.
+  const enviar = async (datos: DatosCheckout) => {
+    setErrorEnvio(null)
+    try {
+      const pedido = await crearPedido(bolsa.lineas)
+      setConfirmado({ pedido, nombre: datos.nombre })
+      bolsa.vaciar() // solo tras una respuesta válida; si falla, la bolsa se conserva
+    } catch (error) {
+      setErrorEnvio(error instanceof Error ? error.message : 'No pudimos enviar el pedido.')
+    }
+  }
+
+  if (confirmado) {
+    return <Confirmacion pedido={confirmado.pedido} nombre={confirmado.nombre} />
   }
 
   if (bolsa.lineas.length === 0) {
@@ -89,6 +106,13 @@ export function Checkout() {
               <label htmlFor="direccion">Dirección (ficticia)</label>
               <input id="direccion" aria-invalid={!!errors.direccion} {...register('direccion')} />
               {errors.direccion && <p className="checkout__error">{errors.direccion.message}</p>}
+            </div>
+          )}
+
+          {errorEnvio && (
+            <div className="checkout__error-envio" role="alert">
+              <p>{errorEnvio}</p>
+              <p>Tu bolsa sigue intacta. Inténtalo de nuevo.</p>
             </div>
           )}
 
