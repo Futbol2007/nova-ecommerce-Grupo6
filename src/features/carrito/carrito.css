@@ -6,6 +6,35 @@
   font-size: 0.85rem;
 }
 
+.boton-agregar:disabled {
+  background: var(--linea);
+  color: var(--tinta-suave);
+  cursor: not-allowed;
+}
+
+/* ---------- Aviso "añadido a tu bolsa" ---------- */
+.aviso-bolsa {
+  position: fixed;
+  left: 50%;
+  bottom: 1.5rem;
+  z-index: 50;
+  max-width: min(90vw, 26rem);
+  padding: 0.85rem 1.25rem;
+  transform: translateX(-50%);
+  background: var(--tinta);
+  color: #fff;
+  font-size: 0.95rem;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.25);
+  animation: subir-aviso 0.2s ease-out;
+}
+
+@keyframes subir-aviso {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 0.75rem);
+  }
+}
+
 /* ---------- Bolsa en la cabecera ---------- */
 .cabecera__acciones {
   display: flex;
@@ -262,7 +291,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .panel-bolsa[open] {
+  .panel-bolsa[open],
+  .aviso-bolsa {
     animation: none;
   }
 }

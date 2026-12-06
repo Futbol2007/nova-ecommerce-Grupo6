@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { formatearPrecio } from '../../components/formato'
 import { useCarrito } from './contextoCarrito'
 import type { LineaCarrito } from './tipos'
+import { AvisoBolsa } from './AvisoBolsa'
 
 /**
  * Panel lateral "La bolsa" (grupo 2).
@@ -82,6 +83,8 @@ export function PanelBolsa() {
           </>
         )}
       </div>
+      {/* Dentro del <dialog> para que se vea por encima del fondo oscuro. */}
+      {panelAbierto && <AvisoBolsa />}
     </dialog>
   )
 }
