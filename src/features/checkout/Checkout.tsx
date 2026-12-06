@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { AvisoPractica } from './AvisoPractica'
@@ -59,9 +60,9 @@ export function Checkout() {
       <div className="aviso" role="status">
         <h3>Tu bolsa está vacía.</h3>
         <p>Agrega productos desde el catálogo para continuar con tu compra.</p>
-        <a className="boton boton--azul" href="#inicio">
+        <Link className="boton boton--azul" to="/">
           Ir al catálogo
-        </a>
+        </Link>
       </div>
     )
   }
