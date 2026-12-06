@@ -10,13 +10,14 @@ import { Checkout } from '../features/checkout/Checkout'
 import { CarritoProvider } from '../features/carrito/CarritoProvider'
 import { BotonBolsa } from '../features/carrito/BotonBolsa'
 import { DetalleProducto } from '../features/detalle/DetalleProducto'
+import { FavoritosProvider } from '../features/detalle/FavoritosProvider'
 
 /**
  * Raíz de la aplicación.
  * Los filtros del catálogo viven aquí porque los usan la cabecera, el menú,
  * los banners y el propio catálogo. El router (grupo 4) está en main.tsx,
- * por encima de App; el carrito (grupo 2) envuelve las rutas para que la
- * bolsa se conserve al cambiar de vista.
+ * por encima de App; el carrito (grupo 2) y los favoritos (grupo 4) envuelven
+ * las rutas para que la bolsa y los favoritos se conserven al cambiar de vista.
  */
 export default function App() {
   const control = useFiltrosCatalogo()
@@ -26,34 +27,37 @@ export default function App() {
   return (
     // Grupo 2: el carrito envuelve todas las vistas (cabecera, catálogo y checkout).
     <CarritoProvider>
-      <Cabecera
-        acciones={<BotonBolsa />}
-        alBuscar={(termino) => {
-          control.buscarEnTienda(termino)
-          irAlCatalogo()
-        }}
-      >
-        <MenuColecciones activa={control.filtros.coleccion} alElegir={control.cambiarColeccion} />
-      </Cabecera>
+      {/* Grupo 4: favoritos dentro del carrito, por encima de cabecera, rutas y pie. */}
+      <FavoritosProvider>
+        <Cabecera
+          acciones={<BotonBolsa />}
+          alBuscar={(termino) => {
+            control.buscarEnTienda(termino)
+            irAlCatalogo()
+          }}
+        >
+          <MenuColecciones activa={control.filtros.coleccion} alElegir={control.cambiarColeccion} />
+        </Cabecera>
 
-      <main id="inicio" className="contenedor">
-        {/* Grupo 4: cada URL decide qué vista se dibuja; la cabecera y el pie quedan fijos. */}
-        <Routes>
-          <Route
-            path="/"
-            element={
-              <>
-                <Destacados alElegir={control.mostrarColeccion} />
-                <Catalogo control={control} />
-              </>
-            }
-          />
-          <Route path="/producto/:id" element={<DetalleProducto />} />
-          <Route path="/pago" element={<Checkout />} />
-        </Routes>
-      </main>
+        <main id="inicio" className="contenedor">
+          {/* Grupo 4: cada URL decide qué vista se dibuja; la cabecera y el pie quedan fijos. */}
+          <Routes>
+            <Route
+              path="/"
+              element={
+                <>
+                  <Destacados alElegir={control.mostrarColeccion} />
+                  <Catalogo control={control} />
+                </>
+              }
+            />
+            <Route path="/producto/:id" element={<DetalleProducto />} />
+            <Route path="/pago" element={<Checkout />} />
+          </Routes>
+        </main>
 
-      <PiePagina />
+        <PiePagina />
+      </FavoritosProvider>
     </CarritoProvider>
   )
 }
