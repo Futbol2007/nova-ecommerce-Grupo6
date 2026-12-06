@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { Route, Routes } from 'react-router'
 import { Cabecera } from '../components/Cabecera'
 import { PiePagina } from '../components/PiePagina'
 import { Catalogo } from '../features/catalogo/Catalogo'
@@ -9,27 +9,18 @@ import { Checkout } from '../features/checkout/Checkout'
 import { CarritoProvider } from '../features/carrito/CarritoProvider'
 import { BotonBolsa } from '../features/carrito/BotonBolsa'
 
-/** Temporal hasta que el grupo 4 agregue rutas: la URL con #checkout muestra la compra. */
-const enCheckout = () => window.location.hash === '#checkout'
-
 const irAlCatalogo = () =>
   document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 
 /**
  * Raíz de la aplicación.
  * Los filtros del catálogo viven aquí porque los usan la cabecera, el menú,
- * los banners y el propio catálogo. Aquí se irán agregando las rutas (grupo 4)
- * y los proveedores, como el del carrito (grupo 2), envolviendo a las vistas.
+ * los banners y el propio catálogo. El router (grupo 4) está en main.tsx,
+ * por encima de App; el carrito (grupo 2) envuelve las rutas para que la
+ * bolsa se conserve al cambiar de vista.
  */
 export default function App() {
   const control = useFiltrosCatalogo()
-  const [mostrarCheckout, setMostrarCheckout] = useState(enCheckout)
-
-  useEffect(() => {
-    const alCambiar = () => setMostrarCheckout(enCheckout())
-    window.addEventListener('hashchange', alCambiar)
-    return () => window.removeEventListener('hashchange', alCambiar)
-  }, [])
 
   return (
     // Grupo 2: el carrito envuelve todas las vistas (cabecera, catálogo y checkout).
@@ -45,14 +36,19 @@ export default function App() {
       </Cabecera>
 
       <main id="inicio" className="contenedor">
-        {mostrarCheckout ? (
-          <Checkout />
-        ) : (
-          <>
-            <Destacados alElegir={control.mostrarColeccion} />
-            <Catalogo control={control} />
-          </>
-        )}
+        {/* Grupo 4: cada URL decide qué vista se dibuja; la cabecera y el pie quedan fijos. */}
+        <Routes>
+          <Route
+            path="/"
+            element={
+              <>
+                <Destacados alElegir={control.mostrarColeccion} />
+                <Catalogo control={control} />
+              </>
+            }
+          />
+          <Route path="/pago" element={<Checkout />} />
+        </Routes>
       </main>
 
       <PiePagina />
