@@ -49,7 +49,11 @@ export function VistaCuenta() {
               height={72}
             />
             <p className="cuenta__sobre">
-              {comprobando ? 'Comprobando sesión…' : 'Sesión verificada en la API'}
+              {comprobando
+                ? 'Comprobando sesión…'
+                : estado === 'error-conexion'
+                  ? 'No pudimos verificar ahora'
+                  : 'Sesión verificada en la API'}
             </p>
             <h2 className="cuenta__titulo">Hola, {perfil.firstName}.</h2>
             <p className="cuenta__correo">{perfil.email}</p>
@@ -74,7 +78,8 @@ export function VistaCuenta() {
 
             {estado === 'error-conexion' && (
               <p className="cuenta__error" role="alert">
-                No pudimos verificar el perfil ahora. Tu sesión local sigue; no es un 401.
+                No pudimos conectar con el servidor. Tu sesión local sigue activa; puedes
+                reintentar cuando tengas conexión.
               </p>
             )}
           </div>
