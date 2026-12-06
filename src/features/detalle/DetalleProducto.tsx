@@ -4,6 +4,7 @@ import { formatearPrecio } from '../../components/formato'
 import { nombreCategoria } from '../catalogo/colecciones'
 import { BotonAgregar } from '../carrito/BotonAgregar'
 import type { Producto } from '../../types/producto'
+import { BotonFavorito } from './BotonFavorito'
 import { ErrorDetalle, EsqueletoDetalle, ProductoNoEncontrado } from './EstadosDetalle'
 import { GaleriaProducto } from './GaleriaProducto'
 import { useProducto } from './useProducto'
@@ -60,6 +61,7 @@ function FichaProducto({ producto }: { producto: Producto }) {
         </p>
         <div className="detalle__acciones">
           <BotonAgregar producto={producto} />
+          <BotonFavorito id={producto.id} />
         </div>
       </div>
     </article>

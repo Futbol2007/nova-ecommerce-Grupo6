@@ -109,6 +109,9 @@
 }
 
 .detalle__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
   margin-top: 0.5rem;
 }
 
@@ -151,6 +154,45 @@
 }
 
 .galeria__miniatura:focus-visible {
+  outline: 2px solid var(--azul);
+  outline-offset: 2px;
+}
+
+/* ---------- Botón de favorito ---------- */
+
+/* El corazón va vacío (solo contorno) y se rellena cuando aria-pressed="true".
+   Usar el atributo como selector obliga a que el estado visual y el accesible coincidan. */
+.icono-corazon {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+
+.boton-favorito[aria-pressed='true'] .icono-corazon {
+  fill: var(--naranja);
+  stroke: var(--naranja);
+}
+
+/* Variante detalle: botón con borde; activo, el borde también se marca. */
+.boton-favorito[aria-pressed='true'] {
+  border-color: var(--naranja);
+}
+
+/* Variante tarjeta: círculo blanco compacto sobre la imagen. */
+.boton-favorito--tarjeta {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 1px solid var(--linea);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--tinta);
+  cursor: pointer;
+}
+
+.boton-favorito:focus-visible {
   outline: 2px solid var(--azul);
   outline-offset: 2px;
 }
