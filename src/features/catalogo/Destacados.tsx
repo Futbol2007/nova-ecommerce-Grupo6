@@ -1,4 +1,6 @@
+import type { MouseEvent } from 'react'
 import type { ColeccionId } from '../../types/producto'
+import { useIrAlCatalogo } from '../../components/useIrAlCatalogo'
 
 const CDN = 'https://cdn.dummyjson.com/product-images'
 
@@ -8,6 +10,15 @@ interface Props {
 
 /** Banners de portada: llevan al catálogo con una colección elegida. */
 export function Destacados({ alElegir }: Props) {
+  const irAlCatalogo = useIrAlCatalogo()
+
+  /** Grupo 4: elige la colección y baja al catálogo con el ayudante compartido. */
+  const elegir = (evento: MouseEvent<HTMLAnchorElement>, coleccion: ColeccionId, termino?: string) => {
+    evento.preventDefault()
+    alElegir(coleccion, termino)
+    irAlCatalogo()
+  }
+
   return (
     <section className="destacados" aria-label="Destacados">
       <article className="destacado-principal">
@@ -20,9 +31,9 @@ export function Destacados({ alElegir }: Props) {
           </h1>
           <p>Audio de alta fidelidad y cancelación activa de ruido. Conoce los auriculares de la colección.</p>
           <a
-            href="#catalogo"
+            href="/"
             className="boton boton--naranja"
-            onClick={() => alElegir('accesorios', 'airpods')}
+            onClick={(evento) => elegir(evento, 'accesorios', 'airpods')}
           >
             Ver auriculares <span aria-hidden="true">→</span>
           </a>
@@ -48,7 +59,7 @@ export function Destacados({ alElegir }: Props) {
             <br />
             móvil
           </h2>
-          <a href="#catalogo" onClick={() => alElegir('smartphones')}>
+          <a href="/" onClick={(evento) => elegir(evento, 'smartphones')}>
             Explorar modelos →
           </a>
         </div>
@@ -65,7 +76,7 @@ export function Destacados({ alElegir }: Props) {
             <br />
             equipo
           </h2>
-          <a href="#catalogo" onClick={() => alElegir('accesorios')}>
+          <a href="/" onClick={(evento) => elegir(evento, 'accesorios')}>
             Ver accesorios →
           </a>
         </div>

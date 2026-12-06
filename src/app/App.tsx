@@ -1,6 +1,7 @@
 import { Route, Routes } from 'react-router'
 import { Cabecera } from '../components/Cabecera'
 import { PiePagina } from '../components/PiePagina'
+import { useIrAlCatalogo } from '../components/useIrAlCatalogo'
 import { Catalogo } from '../features/catalogo/Catalogo'
 import { Destacados } from '../features/catalogo/Destacados'
 import { MenuColecciones } from '../features/catalogo/MenuColecciones'
@@ -8,9 +9,6 @@ import { useFiltrosCatalogo } from '../features/catalogo/useFiltrosCatalogo'
 import { Checkout } from '../features/checkout/Checkout'
 import { CarritoProvider } from '../features/carrito/CarritoProvider'
 import { BotonBolsa } from '../features/carrito/BotonBolsa'
-
-const irAlCatalogo = () =>
-  document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 
 /**
  * Raíz de la aplicación.
@@ -21,6 +19,8 @@ const irAlCatalogo = () =>
  */
 export default function App() {
   const control = useFiltrosCatalogo()
+  // Grupo 4: el buscador lleva al catálogo desde cualquier ruta (en /pago no existe #catalogo).
+  const irAlCatalogo = useIrAlCatalogo()
 
   return (
     // Grupo 2: el carrito envuelve todas las vistas (cabecera, catálogo y checkout).
