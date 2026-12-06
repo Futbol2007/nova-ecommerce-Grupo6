@@ -45,6 +45,25 @@ export async function pedirJson<T>(
   return (await respuesta.json()) as T
 }
 
+/**
+ * POST genérico con cuerpo JSON. Comprueba response.ok igual que pedirJson.
+ * DummyJSON responde como si guardara, pero los POST no persisten.
+ */
+export async function enviarJson<T>(ruta: string, cuerpo: unknown): Promise<T> {
+  const respuesta = await fetch(new URL(ruta, API_BASE_URL), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(cuerpo),
+  })
+  if (!respuesta.ok) {
+    throw new ErrorHttp(
+      respuesta.status,
+      `El servidor respondió ${respuesta.status} al enviar ${ruta}.`,
+    )
+  }
+  return (await respuesta.json()) as T
+}
+
 /** Campos que necesita el catálogo; reduce el tamaño de la respuesta. */
 const CAMPOS_CATALOGO =
   'id,title,description,category,price,discountPercentage,rating,stock,brand,thumbnail,images'
