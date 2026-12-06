@@ -40,7 +40,13 @@ export function Checkout() {
       setConfirmado({ pedido, nombre: datos.nombre })
       bolsa.vaciar() // solo tras una respuesta válida; si falla, la bolsa se conserva
     } catch (error) {
-      setErrorEnvio(error instanceof Error ? error.message : 'No pudimos enviar el pedido.')
+      setErrorEnvio(
+        error instanceof TypeError
+          ? 'No pudimos conectar con el servidor. Revisa tu conexión.'
+          : error instanceof Error
+            ? error.message
+            : 'No pudimos enviar el pedido.',
+      )
     }
   }
 
