@@ -36,11 +36,6 @@
 }
 
 /* ---------- Bolsa en la cabecera ---------- */
-.cabecera__acciones {
-  display: flex;
-  justify-content: flex-end;
-}
-
 .boton-bolsa {
   display: inline-flex;
   align-items: center;
@@ -63,24 +58,6 @@
   color: #fff;
   font-size: 0.8rem;
   font-weight: 700;
-}
-
-/* En móvil la cabecera es una columna: la bolsa queda arriba a la derecha del logo. */
-@media (max-width: 760px) {
-  .cabecera__fila:has(.boton-bolsa) {
-    grid-template-columns: 1fr auto;
-  }
-
-  .cabecera__fila:has(.boton-bolsa) .cabecera__buscador {
-    grid-column: 1 / -1;
-    grid-row: 2;
-  }
-
-  .cabecera__fila .cabecera__acciones:has(.boton-bolsa) {
-    display: flex;
-    grid-row: 1;
-    grid-column: 2;
-  }
 }
 
 /* ---------- Panel lateral ---------- */
