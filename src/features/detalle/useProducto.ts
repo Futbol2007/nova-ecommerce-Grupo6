@@ -20,7 +20,6 @@ type Respuesta =
 /**
  * Convierte el id de la URL (texto) en un número válido para la API.
  * Solo acepta dígitos y un entero mayor que 0; si no, devuelve null.
- * Así "/producto/abc", "/producto/0" o "/producto/-3" no hacen petición.
  */
 function aIdProducto(id: string | undefined): number | null {
   if (id === undefined || !/^\d+$/.test(id)) return null
@@ -29,14 +28,25 @@ function aIdProducto(id: string | undefined): number | null {
 }
 
 /**
- * Grupo 4: hook de la ficha de producto. Imita a useCatalogo:
- *   1. un AbortController por efecto,
- *   2. la petición lleva su signal,
- *   3. la limpieza aborta la anterior (al cambiar de producto o salir de la ficha).
- * Así la respuesta de un producto viejo nunca pisa a la del nuevo.
+ * Traduce el error a un mensaje en español para el usuario.
+ * Sin conexión, fetch lanza un TypeError con un texto del navegador en inglés
+ * ("Failed to fetch"); lo reemplazamos.
+ */
+function mensajeDeError(causa: unknown): string {
+  if (causa instanceof TypeError) return 'No pudimos conectar con el servidor. Revisa tu conexión.'
+  if (causa instanceof Error) return causa.message
+  return 'Error desconocido.'
+}
+
+/**
+ * Grupo 4: hook que carga la ficha de un producto. Sigue el mismo patrón de useCatalogo:
+ *   1. cada ejecución del efecto crea su propio AbortController,
+ *   2. la petición se hace con su signal,
+ *   3. al limpiar el efecto (cambio de producto o salida de la ficha) se cancela la anterior.
+ * Con esto, una respuesta atrasada de otro producto no reemplaza a la actual.
  *
- * "cargando" no se guarda: se deduce. Si la última respuesta no corresponde
- * a la clave actual (id + intento), todavía estamos esperando.
+ * El estado "cargando" no se almacena, se calcula: si la última respuesta
+ * recibida no coincide con la clave vigente (id + intento), aún falta la nueva.
  */
 export function useProducto(id: string | undefined): ResultadoProducto {
   const idProducto = aIdProducto(id)
@@ -64,10 +74,7 @@ export function useProducto(id: string | undefined): ResultadoProducto {
           setRespuesta({ clave, noEncontrado: true })
           return
         }
-        setRespuesta({
-          clave,
-          error: causa instanceof Error ? causa.message : 'Error desconocido.',
-        })
+        setRespuesta({ clave, error: mensajeDeError(causa) })
       })
 
     return () => controlador.abort()
