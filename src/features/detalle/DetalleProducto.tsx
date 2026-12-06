@@ -5,6 +5,7 @@ import { nombreCategoria } from '../catalogo/colecciones'
 import { BotonAgregar } from '../carrito/BotonAgregar'
 import type { Producto } from '../../types/producto'
 import { ErrorDetalle, EsqueletoDetalle, ProductoNoEncontrado } from './EstadosDetalle'
+import { GaleriaProducto } from './GaleriaProducto'
 import { useProducto } from './useProducto'
 import './detalle.css'
 
@@ -44,14 +45,10 @@ export function DetalleProducto() {
 
 /** Estado "Detalle": la ficha con imagen, datos y el botón de la bolsa (grupo 2). */
 function FichaProducto({ producto }: { producto: Producto }) {
-  // Si la API no trae imágenes, usamos la miniatura para no dejar la caja vacía.
-  const imagen = producto.images[0] ?? producto.thumbnail
-
   return (
     <article className="detalle">
-      <div className="detalle__imagen">
-        <img src={imagen} alt={producto.title} width={600} height={600} />
-      </div>
+      {/* key: al cambiar de producto, la galería se reinicia en la primera imagen. */}
+      <GaleriaProducto key={producto.id} producto={producto} />
 
       <div className="detalle__info">
         <p className="sobretitulo">{nombreCategoria(producto.category)}</p>
