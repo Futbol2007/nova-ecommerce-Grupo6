@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react'
+import { Link } from 'react-router'
 import { formatearPrecio } from '../../components/formato'
+import { useIrAlCatalogo } from '../../components/useIrAlCatalogo'
 import { useCarrito } from './contextoCarrito'
 import type { LineaCarrito } from './tipos'
 import { AvisoBolsa } from './AvisoBolsa'
@@ -12,6 +14,7 @@ import { AvisoBolsa } from './AvisoBolsa'
 export function PanelBolsa() {
   const { lineas, unidades, total, panelAbierto, cerrarPanel } = useCarrito()
   const dialogo = useRef<HTMLDialogElement>(null)
+  const irAlCatalogo = useIrAlCatalogo()
 
   // Sincroniza el estado de React con el <dialog> del navegador.
   useEffect(() => {
@@ -21,12 +24,10 @@ export function PanelBolsa() {
     if (!panelAbierto && d.open) d.close()
   }, [panelAbierto])
 
-  const irAlCatalogo = () => {
+  // Grupo 4: cierra el panel y lleva al catálogo desde cualquier ruta (antes dependía de #checkout).
+  const seguirExplorando = () => {
     cerrarPanel()
-    if (window.location.hash === '#checkout') window.location.hash = '#inicio'
-    requestAnimationFrame(() =>
-      document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
-    )
+    irAlCatalogo()
   }
 
   return (
@@ -55,7 +56,7 @@ export function PanelBolsa() {
           <div className="panel-bolsa__vacia" role="status">
             <h3>Aquí empieza tu selección.</h3>
             <p>Explora el catálogo y añade lo que te guste.</p>
-            <button type="button" className="boton boton--azul" onClick={irAlCatalogo}>
+            <button type="button" className="boton boton--azul" onClick={seguirExplorando}>
               Explorar colección
             </button>
           </div>
@@ -73,10 +74,10 @@ export function PanelBolsa() {
                 <strong>{formatearPrecio(total)}</strong>
               </p>
               <p className="panel-bolsa__aviso">Carrito local · Sin cobros reales. Compra de práctica.</p>
-              <a className="boton boton--naranja" href="#checkout" onClick={cerrarPanel}>
+              <Link className="boton boton--naranja" to="/pago" onClick={cerrarPanel}>
                 Ir a pagar
-              </a>
-              <button type="button" className="enlace" onClick={irAlCatalogo}>
+              </Link>
+              <button type="button" className="enlace" onClick={seguirExplorando}>
                 Seguir explorando
               </button>
             </footer>

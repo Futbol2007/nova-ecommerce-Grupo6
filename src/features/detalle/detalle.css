@@ -1,0 +1,259 @@
+/*Ficha de producto (grupo 4) */
+
+/* Dos columnas en escritorio (imagen | información) y una en móvil. */
+.detalle {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 3rem;
+  align-items: start;
+  padding-block: 2rem 3rem;
+}
+
+/* Caja cuadrada reservada: la página no "salta" mientras llega la imagen. */
+.detalle__imagen {
+  aspect-ratio: 1;
+  width: 100%;
+  background: var(--gris-imagen);
+}
+
+.detalle__info {
+  display: grid;
+  gap: 0.9rem;
+  align-content: start;
+}
+
+/* Esqueleto: líneas con el tamaño aproximado del título y del precio. */
+.esqueleto--linea.titulo {
+  width: 75%;
+  height: 2.2rem;
+}
+
+.esqueleto--linea.precio {
+  width: 25%;
+  height: 1.6rem;
+}
+
+/* Los avisos de la ficha usan h1 (es el título de la página), con el estilo de .aviso h3. */
+.aviso--detalle h1 {
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.aviso--detalle.aviso--error h1 {
+  color: var(--error);
+}
+
+@media (max-width: 760px) {
+  .detalle {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    padding-block: 1.25rem 2rem;
+  }
+}
+
+/* ---------- Ruta (breadcrumb) ---------- */
+.migas {
+  padding-top: 1.5rem;
+  font-size: 0.85rem;
+  color: var(--tinta-suave);
+}
+
+.migas ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+/* El separador "/" es decorativo: va en CSS para que el lector de pantalla no lo lea. */
+.migas li + li::before {
+  content: '/';
+  margin-right: 0.4rem;
+}
+
+.migas a {
+  color: var(--azul);
+  text-underline-offset: 2px;
+}
+
+.migas [aria-current='page'] {
+  color: var(--tinta);
+}
+
+/* ---------- Contenido de la ficha ---------- */
+.detalle__imagen img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.detalle__titulo {
+  font-family: var(--fuente-titulo);
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.detalle__precio {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.detalle__descripcion {
+  color: var(--tinta-suave);
+  line-height: 1.5;
+}
+
+.detalle__existencias {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.detalle__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+/* ---------- Galería ---------- */
+.galeria {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.galeria__miniaturas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.galeria__miniatura {
+  display: block;
+  width: 4.5rem;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 2px solid transparent;
+  background: var(--gris-imagen);
+  cursor: pointer;
+}
+
+.galeria__miniatura img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.galeria__miniatura:hover {
+  border-color: var(--linea);
+}
+
+/* La seleccionada se marca con el azul de la tienda (además de aria-current). */
+.galeria__miniatura--activa,
+.galeria__miniatura--activa:hover {
+  border-color: var(--azul);
+}
+
+.galeria__miniatura:focus-visible {
+  outline: 2px solid var(--azul);
+  outline-offset: 2px;
+}
+
+/* ---------- Botón de favorito ---------- */
+
+/* El corazón va vacío (solo contorno) y se rellena cuando aria-pressed="true".
+   Usar el atributo como selector obliga a que el estado visual y el accesible coincidan. */
+.icono-corazon {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+
+.boton-favorito[aria-pressed='true'] .icono-corazon {
+  fill: var(--naranja);
+  stroke: var(--naranja);
+}
+
+/* Variante detalle: botón con borde; activo, el borde también se marca. */
+.boton-favorito[aria-pressed='true'] {
+  border-color: var(--naranja);
+}
+
+/* Variante tarjeta: círculo blanco compacto sobre la imagen. */
+.boton-favorito--tarjeta {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 1px solid var(--linea);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--tinta);
+  cursor: pointer;
+}
+
+.boton-favorito:focus-visible {
+  outline: 2px solid var(--azul);
+  outline-offset: 2px;
+}
+
+/* ---------- Vista de favoritos ---------- */
+.favoritos {
+  display: grid;
+  gap: 1.25rem;
+  padding-block: 2rem 3rem;
+}
+
+/* Mismo estilo que el título del catálogo, pero es h1: es el título de la página. */
+.favoritos__titulo {
+  font-family: var(--fuente-titulo);
+  font-size: 2.25rem;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+/* Aviso de éxito parcial: discreto, encima de la lista. */
+.favoritos__parcial {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+  color: var(--tinta-suave);
+}
+
+/* ---------- Acceso a favoritos en la cabecera ---------- */
+/* Mismo tamaño y forma que el botón de la bolsa, con el contador en naranja para distinguirlos. */
+.enlace-favoritos {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-right: 1rem;
+  padding: 0.3rem;
+  color: var(--tinta);
+  text-decoration: none;
+}
+
+.enlace-favoritos__contador {
+  display: grid;
+  place-items: center;
+  min-width: 1.75rem;
+  height: 1.75rem;
+  padding-inline: 0.4rem;
+  border-radius: 999px;
+  background: var(--naranja);
+  color: var(--tinta);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+/* En /favoritos el corazón de la cabecera se ve relleno. */
+.enlace-favoritos[aria-current='page'] .icono-corazon {
+  fill: currentColor;
+}
+
+.enlace-favoritos:focus-visible {
+  outline: 2px solid var(--azul);
+  outline-offset: 2px;
+}

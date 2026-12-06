@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react'
+import { Link } from 'react-router'
 import type { Producto } from '../../types/producto'
 import { formatearPrecio } from '../../components/formato'
 import { nombreCategoria } from './colecciones'
+import './tarjeta.css'
 
 /** Calificación desde la que un producto lleva la etiqueta "Favorito del catálogo". */
 const CALIFICACION_FAVORITO = 4.5
@@ -33,7 +35,16 @@ export function TarjetaProducto({ producto, acciones, sobreImagen }: Props) {
           <span className="tarjeta__insignia">Favorito del catálogo</span>
         )}
         {sobreImagen && <div className="tarjeta__sobre-imagen">{sobreImagen}</div>}
-        <img src={producto.thumbnail} alt={producto.title} loading="lazy" width={300} height={300} />
+        {/* Grupo 4: la imagen también abre la ficha. Es un atajo para el ratón: se saca
+            del orden del teclado y del lector de pantalla porque el título ya es el mismo enlace. */}
+        <Link
+          to={`/producto/${producto.id}`}
+          className="tarjeta__enlace-imagen"
+          tabIndex={-1}
+          aria-hidden="true"
+        >
+          <img src={producto.thumbnail} alt={producto.title} loading="lazy" width={300} height={300} />
+        </Link>
       </div>
       <div className="tarjeta__meta">
         <span>{nombreCategoria(producto.category)}</span>
@@ -41,7 +52,10 @@ export function TarjetaProducto({ producto, acciones, sobreImagen }: Props) {
           ★ {producto.rating.toFixed(2)}
         </span>
       </div>
-      <h3 className="tarjeta__titulo">{producto.title}</h3>
+      <h3 className="tarjeta__titulo">
+        {/* Grupo 4: enlace a la ficha solo en el título (la tarjeta tiene botones dentro). */}
+        <Link to={`/producto/${producto.id}`}>{producto.title}</Link>
+      </h3>
       <div className="tarjeta__pie">
         <p className="tarjeta__precio">{formatearPrecio(producto.price)}</p>
         {acciones && <div className="tarjeta__acciones">{acciones}</div>}

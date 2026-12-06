@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { formatearPrecio } from '../../components/formato'
 import { AvisoPractica } from './AvisoPractica'
 import type { PedidoConfirmado } from './servicioPedido'
@@ -30,9 +31,9 @@ export function Confirmacion({ pedido, nombre }: Props) {
         <span>{formatearPrecio(pedido.total)}</span>
       </p>
       <AvisoPractica />
-      <a className="boton boton--azul" href="#inicio">
+      <Link className="boton boton--azul" to="/">
         Volver a la tienda
-      </a>
+      </Link>
     </section>
   )
 }
