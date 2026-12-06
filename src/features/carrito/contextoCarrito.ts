@@ -1,6 +1,12 @@
 import { createContext, useContext } from 'react'
 import type { LineaCarrito, ProductoEnCarrito } from './tipos'
 
+/** Mensaje breve tras agregar. `id` cambia en cada aviso para reiniciar el temporizador. */
+export interface AvisoCarrito {
+  id: number
+  texto: string
+}
+
 /** Lo que cualquier componente puede leer y hacer con el carrito. */
 export interface ValorCarrito {
   lineas: LineaCarrito[]
@@ -8,6 +14,10 @@ export interface ValorCarrito {
   unidades: number
   /** Suma de precio × cantidad de todas las líneas, en USD. */
   total: number
+  /** Unidades de un producto que ya están en la bolsa (0 si no está). */
+  cantidadDe: (id: number) => number
+  /** Último aviso para el usuario, o null si no hay ninguno visible. */
+  aviso: AvisoCarrito | null
   agregar: (producto: ProductoEnCarrito) => void
   cambiarCantidad: (id: number, cantidad: number) => void
   retirar: (id: number) => void
