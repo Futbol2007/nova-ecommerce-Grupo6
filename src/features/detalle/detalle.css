@@ -1,0 +1,52 @@
+/* Ficha de producto (grupo 4) */
+
+/* Dos columnas en escritorio (imagen | información) y una en móvil. */
+.detalle {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 3rem;
+  align-items: start;
+  padding-block: 2rem 3rem;
+}
+
+/* Caja cuadrada reservada: la página no "salta" mientras llega la imagen. */
+.detalle__imagen {
+  aspect-ratio: 1;
+  width: 100%;
+  background: var(--gris-imagen);
+}
+
+.detalle__info {
+  display: grid;
+  gap: 0.9rem;
+  align-content: start;
+}
+
+/* Esqueleto: líneas con el tamaño aproximado del título y del precio. */
+.esqueleto--linea.titulo {
+  width: 75%;
+  height: 2.2rem;
+}
+
+.esqueleto--linea.precio {
+  width: 25%;
+  height: 1.6rem;
+}
+
+/* Los avisos de la ficha usan h1 (es el título de la página), con el estilo de .aviso h3. */
+.aviso--detalle h1 {
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.aviso--detalle.aviso--error h1 {
+  color: var(--error);
+}
+
+@media (max-width: 760px) {
+  .detalle {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    padding-block: 1.25rem 2rem;
+  }
+}
