@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
 import { obtenerProductos } from '../../services/api'
-import type { ConsultaCatalogo, ProductoCatalogo, RespuestaCatalogo } from '../../types/producto'
+import type { ConsultaCatalogo, Producto, RespuestaProductos } from '../../types/producto'
 
 export type EstadoPeticion = 'cargando' | 'exito' | 'error'
 
 export interface ResultadoCatalogo {
-  productos: ProductoCatalogo[]
+  productos: Producto[]
   total: number
   totalPaginas: number
   estado: EstadoPeticion
@@ -15,7 +15,7 @@ export interface ResultadoCatalogo {
 
 /** Lo que devolvió la última petición terminada, marcado con la consulta que la originó. */
 type Respuesta =
-  | { clave: string; datos: RespuestaCatalogo }
+  | { clave: string; datos: RespuestaProductos }
   | { clave: string; error: string }
 
 /**
