@@ -50,6 +50,46 @@ foreach ($modo in @('mobile', 'desktop')) {
 
 Cada JSON contiene `audits.'largest-contentful-paint'.numericValue` (ms), `audits.'cumulative-layout-shift'.numericValue` (sin unidad) y `audits.'total-blocking-time'.numericValue` (ms). Calcula y reporta la mediana de los tres valores para LCP y CLS por vista/modo. Conserva también TBT como diagnóstico de laboratorio, claramente separado de INP.
 
+Para obtener las medianas de los 3 JSON de cada ruta/modo:
+
+```powershell
+function Mediana([double[]]$valores) {
+  $ordenados = @($valores | Sort-Object)
+  return $ordenados[1]
+}
+
+$corridas = foreach ($archivo in Get-ChildItem $directorio -Filter '*.json') {
+  if ($archivo.BaseName -match '^(.*)-(mobile|desktop)-(\d+)$') {
+    $nombreRuta = $Matches[1]
+    $modo = $Matches[2]
+    $auditoria = Get-Content $archivo.FullName -Raw | ConvertFrom-Json
+    [PSCustomObject]@{
+      Ruta = switch ($nombreRuta) {
+        'inicio' { '/' }
+        'producto-1' { '/producto/1' }
+        'favoritos' { '/favoritos' }
+        'cuenta' { '/cuenta' }
+      }
+      Modo = $modo
+      LCP = $auditoria.audits.'largest-contentful-paint'.numericValue
+      CLS = $auditoria.audits.'cumulative-layout-shift'.numericValue
+      TBT = $auditoria.audits.'total-blocking-time'.numericValue
+    }
+  }
+}
+
+$corridas | Group-Object Ruta, Modo | ForEach-Object {
+  $grupo = $_.Group
+  [PSCustomObject]@{
+    Ruta = $grupo[0].Ruta
+    Modo = $grupo[0].Modo
+    LCP_mediana_ms = Mediana ([double[]]$grupo.LCP)
+    CLS_mediana = Mediana ([double[]]$grupo.CLS)
+    TBT_mediana_ms = Mediana ([double[]]$grupo.TBT)
+  }
+} | Format-Table
+```
+
 ## Medir INP
 
 En cada ruta y corrida, abre DevTools → Console en el mismo Chrome, recarga la vista, instala el medidor y realiza el mismo conjunto de interacciones (por ejemplo, enfocar y escribir en el buscador, cambiar una colección y abrir/cerrar la bolsa). Anota el INP en ms después de cada corrida y usa la mediana de tres. La consola reporta cambios cuando se registra una interacción más lenta; espera a completar el conjunto antes de copiar el valor.
@@ -72,18 +112,35 @@ En DevTools → Network, recarga con la caché desactivada y registra por separa
 | Build | JS de entrada | Gzip de entrada | Diferencia frente a base |
 | --- | ---: | ---: | ---: |
 | Base integrada, antes de `React.lazy` | 421,82 kB | 130,87 kB | — |
-| Después, chunk inicial de `/` | 287,41 kB | 90,98 kB | −134,41 kB (−31,9 %) · −39,89 kB gzip (−30,5 %) |
+| Después, chunk inicial de `/` | 287,34 kB | 90,94 kB | −134,48 kB (−31,9 %) · −39,93 kB gzip (−30,5 %) |
 
-Los números salen de `npm run build` (Vite 8.4.1), no de Lighthouse ni de una impresión visual. Tras la mejora, el código de las vistas se descarga al entrar a su ruta: detalle 4,47 kB, favoritos 2,39 kB, cuenta 3,87 kB, checkout 126,39 kB y registro 3,72 kB (tamaños sin gzip). La mejora compara el JS requerido al abrir `/`; el código total de todas las rutas sigue existiendo en el build.
+Los números salen de `npm run build` (Vite 8.4.1), no de Lighthouse ni de una impresión visual. Tras la mejora, el código de las vistas se descarga al entrar a su ruta: detalle 4,47 kB, favoritos 2,39 kB, cuenta 3,86 kB, checkout 126,39 kB y registro 4,15 kB (tamaños sin gzip). La mejora compara el JS requerido al abrir `/`; el código total de todas las rutas sigue existiendo en el build.
 
-LCP, CLS, INP, solicitudes y bytes de red quedan pendientes de completar con corridas locales reproducibles. No se reportan números de Lighthouse inventados: en el entorno de preparación Chrome no pudo conectar al puerto local de `vite preview`. Completa el panel **Mediciones de rendimiento** y la tabla siguiente al correr el protocolo en una sesión local.
+El catálogo conserva los mismos 8 productos por página, pero reduce la proyección de **11 a 7 campos**. Antes solicitaba `id,title,description,category,price,discountPercentage,rating,stock,brand,thumbnail,images`; ahora solicita `id,title,category,price,rating,stock,thumbnail`. Los 7 campos mantienen la tarjeta y el agregado a la bolsa; la ficha continúa pidiendo los datos completos al abrirse. El número de campos cambió de 11 a 7; los bytes transferidos de esta respuesta aún requieren una medición en DevTools, así que no se atribuye una reducción en bytes todavía.
 
-| Vista | Modo | Corrida | LCP (ms) | CLS | INP (ms) | TBT (ms) | Solicitudes | Bytes transferidos |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `/` | móvil/escritorio | 1–3, mediana |  |  |  |  |  |  |
-| `/producto/1` | móvil/escritorio | 1–3, mediana |  |  |  |  |  |  |
-| `/favoritos` | móvil/escritorio | 1–3, mediana |  |  |  |  |  |  |
-| `/cuenta` | móvil/escritorio | 1–3, mediana |  |  |  |  |  |  |
+LCP, CLS, INP, solicitudes y bytes de red quedan pendientes de completar con corridas locales reproducibles. No se reportan números de Lighthouse inventados: en el entorno de preparación Chrome no pudo conectar al puerto local de `vite preview` y no hubo conexión a DummyJSON desde el entorno de comandos. Completa el panel **Mediciones de rendimiento** y la tabla siguiente al correr el protocolo en una sesión local.
+
+| Vista | Modo | LCP antes / después (ms) | CLS antes / después | INP antes / después (ms) | TBT antes / después (ms) | Condiciones |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| `/` | móvil |  |  |  |  |  |
+| `/` | escritorio |  |  |  |  |  |
+| `/producto/1` | móvil |  |  |  |  |  |
+| `/producto/1` | escritorio |  |  |  |  |  |
+| `/favoritos` | móvil |  |  |  |  |  |
+| `/favoritos` | escritorio |  |  |  |  |  |
+| `/cuenta` | móvil |  |  |  |  |  |
+| `/cuenta` | escritorio |  |  |  |  |  |
+
+| Vista | Modo | Solicitudes antes / después | Bytes antes / después | Condiciones |
+| --- | --- | ---: | ---: | --- |
+| `/` | móvil |  |  |  |
+| `/` | escritorio |  |  |  |
+| `/producto/1` | móvil |  |  |  |
+| `/producto/1` | escritorio |  |  |  |
+| `/favoritos` | móvil |  |  |  |
+| `/favoritos` | escritorio |  |  |  |
+| `/cuenta` | móvil |  |  |  |
+| `/cuenta` | escritorio |  |  |  |
 
 ## Fuentes
 
