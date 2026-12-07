@@ -1,0 +1,111 @@
+.mediciones {
+  display: grid;
+  gap: 1.5rem;
+  margin-block: 1rem 3rem;
+}
+
+.mediciones__cabecera {
+  display: grid;
+  gap: 0.65rem;
+  max-width: 760px;
+}
+
+.mediciones__cabecera h1 {
+  font-family: var(--fuente-titulo);
+  font-size: clamp(2.2rem, 5vw, 3.4rem);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.mediciones__cabecera > p:last-child,
+.mediciones__nota,
+.mediciones__limite,
+.mediciones__documento {
+  color: var(--tinta-suave);
+}
+
+.mediciones__nota {
+  padding: 1rem 1.2rem;
+  border-left: 4px solid var(--azul);
+  background: var(--gris);
+}
+
+.mediciones__vista {
+  min-width: 0;
+}
+
+.mediciones__vista h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.7rem;
+  margin-bottom: 0.7rem;
+  font-size: 1.25rem;
+}
+
+.mediciones__vista h2 code {
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: var(--tinta-suave);
+}
+
+.mediciones__tabla-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--linea);
+}
+
+.mediciones__tabla {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.mediciones__tabla th,
+.mediciones__tabla td {
+  padding: 0.65rem;
+  border-bottom: 1px solid var(--linea);
+  vertical-align: middle;
+}
+
+.mediciones__tabla thead {
+  background: var(--gris);
+  font-size: 0.82rem;
+}
+
+.mediciones__tabla tbody th {
+  width: 205px;
+}
+
+.mediciones__tabla tbody th span {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--tinta-suave);
+  font-size: 0.72rem;
+  font-weight: 400;
+}
+
+.mediciones__tabla input {
+  width: 100%;
+  min-width: 145px;
+  min-height: 2.35rem;
+  padding-inline: 0.6rem;
+  border: 1px solid var(--linea);
+  border-radius: 2px;
+  background: #fff;
+  font: inherit;
+}
+
+.mediciones__tabla input:focus {
+  outline: 2px solid var(--azul);
+  outline-offset: 1px;
+}
+
+.mediciones__limite {
+  padding: 1rem;
+  background: #fff5ef;
+}
+
+.mediciones__documento a {
+  color: var(--azul);
+}

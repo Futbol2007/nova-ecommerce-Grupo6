@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { Route, Routes } from 'react-router'
 import { Cabecera } from '../components/Cabecera'
 import { PiePagina } from '../components/PiePagina'
@@ -6,16 +7,18 @@ import { Catalogo } from '../features/catalogo/Catalogo'
 import { Destacados } from '../features/catalogo/Destacados'
 import { MenuColecciones } from '../features/catalogo/MenuColecciones'
 import { useFiltrosCatalogo } from '../features/catalogo/useFiltrosCatalogo'
-import { Checkout } from '../features/checkout/Checkout'
 import { CarritoProvider } from '../features/carrito/CarritoProvider'
 import { BotonBolsa } from '../features/carrito/BotonBolsa'
 import { BotonCuenta } from '../features/cuenta/BotonCuenta'
 import { SesionProvider } from '../features/cuenta/SesionProvider'
-import { VistaCuenta } from '../features/cuenta/VistaCuenta'
-import { DetalleProducto } from '../features/detalle/DetalleProducto'
 import { EnlaceFavoritos } from '../features/detalle/EnlaceFavoritos'
-import { Favoritos } from '../features/detalle/Favoritos'
 import { FavoritosProvider } from '../features/detalle/FavoritosProvider'
+
+const Checkout = lazy(() => import('../features/checkout/Checkout').then((modulo) => ({ default: modulo.Checkout })))
+const VistaCuenta = lazy(() => import('../features/cuenta/VistaCuenta').then((modulo) => ({ default: modulo.VistaCuenta })))
+const DetalleProducto = lazy(() => import('../features/detalle/DetalleProducto').then((modulo) => ({ default: modulo.DetalleProducto })))
+const Favoritos = lazy(() => import('../features/detalle/Favoritos').then((modulo) => ({ default: modulo.Favoritos })))
+const RegistroMediciones = lazy(() => import('../features/mediciones/RegistroMediciones').then((modulo) => ({ default: modulo.RegistroMediciones })))
 
 /**
  * Raíz de la aplicación.
@@ -56,6 +59,7 @@ export default function App() {
 
           <main id="inicio" className="contenedor">
             {/* Grupo 4: cada URL decide qué vista se dibuja; la cabecera y el pie quedan fijos. */}
+            <Suspense fallback={<p className="aviso" role="status">Cargando vista…</p>}>
             <Routes>
               <Route
                 path="/"
@@ -70,7 +74,9 @@ export default function App() {
               <Route path="/pago" element={<Checkout />} />
               <Route path="/favoritos" element={<Favoritos />} />
               <Route path="/cuenta" element={<VistaCuenta />} />
+              <Route path="/mediciones" element={<RegistroMediciones />} />
             </Routes>
+            </Suspense>
           </main>
 
           <PiePagina />
