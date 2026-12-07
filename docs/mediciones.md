@@ -17,79 +17,15 @@ Lighthouse es una medición de laboratorio. Su **TBT** estima bloqueo del hilo p
 
 ## Reproducir Lighthouse
 
-En PowerShell, desde la raíz del repositorio:
+Desde la raíz del repositorio, instala dependencias, genera el build de producción e inicia la vista previa:
 
-```powershell
+```bash
 npm ci
 npm run build
 npm run preview -- --host 127.0.0.1 --port 4173
 ```
 
-Deja `preview` ejecutándose. En otra terminal PowerShell, ejecuta las 24 corridas (4 rutas × 2 modos × 3 corridas). `npx` descarga la versión fijada de Lighthouse si aún no está en la caché de npm:
-
-```powershell
-$base = 'http://127.0.0.1:4173'
-$rutas = @('/', '/producto/1', '/favoritos', '/cuenta')
-$directorio = '.\docs\resultados-lighthouse'
-New-Item -ItemType Directory -Force $directorio | Out-Null
-
-foreach ($modo in @('mobile', 'desktop')) {
-  foreach ($ruta in $rutas) {
-    $nombreRuta = if ($ruta -eq '/') { 'inicio' } else { $ruta.Trim('/').Replace('/', '-') }
-    for ($corrida = 1; $corrida -le 3; $corrida++) {
-      $archivo = Join-Path $directorio "$nombreRuta-$modo-$corrida.json"
-      $url = "$base$ruta"
-      if ($modo -eq 'mobile') {
-        npx --yes lighthouse@12.8.2 $url --quiet --output=json --output-path=$archivo --chrome-flags='--headless=new --incognito' --form-factor=mobile --throttling-method=simulate
-      } else {
-        npx --yes lighthouse@12.8.2 $url --quiet --output=json --output-path=$archivo --chrome-flags='--headless=new --incognito' --preset=desktop --throttling-method=provided
-      }
-    }
-  }
-}
-```
-
-Cada JSON contiene `audits.'largest-contentful-paint'.numericValue` (ms), `audits.'cumulative-layout-shift'.numericValue` (sin unidad) y `audits.'total-blocking-time'.numericValue` (ms). Calcula y reporta la mediana de los tres valores para LCP y CLS por vista/modo. Conserva también TBT como diagnóstico de laboratorio, claramente separado de INP.
-
-Para obtener las medianas de los 3 JSON de cada ruta/modo:
-
-```powershell
-function Mediana([double[]]$valores) {
-  $ordenados = @($valores | Sort-Object)
-  return $ordenados[1]
-}
-
-$corridas = foreach ($archivo in Get-ChildItem $directorio -Filter '*.json') {
-  if ($archivo.BaseName -match '^(.*)-(mobile|desktop)-(\d+)$') {
-    $nombreRuta = $Matches[1]
-    $modo = $Matches[2]
-    $auditoria = Get-Content $archivo.FullName -Raw | ConvertFrom-Json
-    [PSCustomObject]@{
-      Ruta = switch ($nombreRuta) {
-        'inicio' { '/' }
-        'producto-1' { '/producto/1' }
-        'favoritos' { '/favoritos' }
-        'cuenta' { '/cuenta' }
-      }
-      Modo = $modo
-      LCP = $auditoria.audits.'largest-contentful-paint'.numericValue
-      CLS = $auditoria.audits.'cumulative-layout-shift'.numericValue
-      TBT = $auditoria.audits.'total-blocking-time'.numericValue
-    }
-  }
-}
-
-$corridas | Group-Object Ruta, Modo | ForEach-Object {
-  $grupo = $_.Group
-  [PSCustomObject]@{
-    Ruta = $grupo[0].Ruta
-    Modo = $grupo[0].Modo
-    LCP_mediana_ms = Mediana ([double[]]$grupo.LCP)
-    CLS_mediana = Mediana ([double[]]$grupo.CLS)
-    TBT_mediana_ms = Mediana ([double[]]$grupo.TBT)
-  }
-} | Format-Table
-```
+En Chrome incógnito, abre `http://127.0.0.1:4173/`. Abre DevTools con **F12**, elige **Lighthouse** (si no aparece, búscala en **»**) y ejecuta una auditoría de rendimiento en modo móvil. Repite tres veces y anota LCP, CLS y TBT de cada informe. Haz lo mismo en escritorio y para `/producto/1`, `/favoritos` y `/cuenta`. Calcula la mediana de cada métrica por ruta y modo. Mantén el mismo equipo, red, estado de caché y configuración para comparar antes y después. No es necesario guardar los informes individuales.
 
 ## Medir INP
 
@@ -119,29 +55,29 @@ Los números salen de `npm run build` (Vite 8.4.1), no de Lighthouse ni de una i
 
 El catálogo conserva los mismos 8 productos por página, pero reduce la proyección de **11 a 7 campos**. Antes solicitaba `id,title,description,category,price,discountPercentage,rating,stock,brand,thumbnail,images`; ahora solicita `id,title,category,price,rating,stock,thumbnail`. Los 7 campos mantienen la tarjeta y el agregado a la bolsa; la ficha continúa pidiendo los datos completos al abrirse. El número de campos cambió de 11 a 7; los bytes transferidos de esta respuesta aún requieren una medición en DevTools, así que no se atribuye una reducción en bytes todavía.
 
-Se ejecutaron las 24 auditorías del protocolo sobre el build de producción. Sus medianas posteriores a las mejoras están en la tabla de resultados al final, y las 24 filas individuales se conservan en [`resultados-lighthouse.csv`](resultados-lighthouse.csv). No se obtuvo una línea base Lighthouse comparable anterior a los cambios, así que las mejoras de Lighthouse antes/después siguen pendientes. La tabla siguiente sirve para completar esa comparación cuando se mida el build base con el mismo equipo y condiciones.
+Se comparó el build base de la revisión `36a85a9` (antes de las optimizaciones del grupo 6) con el build optimizado `46a043a`. Ambos usan el mismo `package-lock.json`, dataset y tamaño de página; cada vista/modo tuvo tres auditorías Lighthouse y se reporta la mediana. El CSV contiene las 48 corridas individuales, con la revisión identificada en cada fila. Lighthouse es laboratorio, no hay datos de campo disponibles para esta tienda. No se obtuvo una mediana de INP comparable; la única observación fue exploratoria.
 
 | Vista | Modo | LCP antes / después (ms) | CLS antes / después | INP antes / después (ms) | TBT antes / después (ms) | Condiciones |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
-| `/` | móvil |  |  |  |  |  |
-| `/` | escritorio |  |  |  |  |  |
-| `/producto/1` | móvil |  |  |  |  |  |
-| `/producto/1` | escritorio |  |  |  |  |  |
-| `/favoritos` | móvil |  |  |  |  |  |
-| `/favoritos` | escritorio |  |  |  |  |  |
-| `/cuenta` | móvil |  |  |  |  |  |
-| `/cuenta` | escritorio |  |  |  |  |  |
+| `/` | móvil | 3661,3 / 3048,6 | 0,0000 / 0,0000 | — / — | 220,0 / 0,0 | Tres corridas; Lighthouse móvil simulado |
+| `/` | escritorio | 1738,6 / 1128,0 | 0,0100 / 0,0100 | — / — | 0,0 / 0,0 | Tres corridas; preset desktop |
+| `/producto/1` | móvil | 3984,1 / 3811,2 | 0,0100 / 0,0000 | — / — | 293,0 / 0,0 | Tres corridas; Lighthouse móvil simulado |
+| `/producto/1` | escritorio | 1149,6 / 1471,8 | 0,0100 / 0,4000 | — / — | 0,0 / 0,0 | Tres corridas; CLS del build optimizado requiere revisión |
+| `/favoritos` | móvil | 2697,7 / 2736,1 | 0,0000 / 0,0000 | — / — | 89,2 / 0,0 | Tres corridas; Lighthouse móvil simulado |
+| `/favoritos` | escritorio | 840,1 / 913,1 | 0,0100 / 0,1100 | — / — | 0,0 / 0,0 | Tres corridas; CLS del build optimizado requiere revisión |
+| `/cuenta` | móvil | 2690,5 / 2694,4 | 0,0000 / 0,0000 | — / — | 44,0 / 0,0 | Tres corridas; Lighthouse móvil simulado |
+| `/cuenta` | escritorio | 845,0 / 880,8 | 0,0300 / 0,3500 | — / — | 0,0 / 0,0 | Tres corridas; CLS del build optimizado requiere revisión |
 
 | Vista | Modo | Solicitudes antes / después | Bytes antes / después | Condiciones |
 | --- | --- | ---: | ---: | --- |
-| `/` | móvil |  |  |  |
-| `/` | escritorio |  |  |  |
-| `/producto/1` | móvil |  |  |  |
-| `/producto/1` | escritorio |  |  |  |
-| `/favoritos` | móvil |  |  |  |
-| `/favoritos` | escritorio |  |  |  |
-| `/cuenta` | móvil |  |  |  |
-| `/cuenta` | escritorio |  |  |  |
+| `/` | móvil | 15 / 15 | 239594 / 198932 | Bytes transferidos medidos por Lighthouse |
+| `/` | escritorio | 18 / 18 | 263058 / 222434 | Bytes transferidos medidos por Lighthouse |
+| `/producto/1` | móvil | 9 / 11 | 248991 / 211970 | El chunk diferido añade solicitudes y reduce bytes |
+| `/producto/1` | escritorio | 9 / 11 | 248997 / 211967 | El chunk diferido añade solicitudes y reduce bytes |
+| `/favoritos` | móvil | 7 / 9 | 183558 / 146007 | El chunk diferido añade solicitudes y reduce bytes |
+| `/favoritos` | escritorio | 7 / 9 | 183558 / 146007 | El chunk diferido añade solicitudes y reduce bytes |
+| `/cuenta` | móvil | 7 / 8 | 183558 / 145433 | El chunk diferido añade una solicitud y reduce bytes |
+| `/cuenta` | escritorio | 7 / 8 | 183558 / 145433 | El chunk diferido añade una solicitud y reduce bytes |
 
 ## Fuentes
 
@@ -152,7 +88,7 @@ Se ejecutaron las 24 auditorías del protocolo sobre el build de producción. Su
 
 ## Resultados Lighthouse del build optimizado
 
-Corridas ejecutadas en el build local de producción (`npm run build` + `npm run preview`, puerto 4173), con Lighthouse 12.8.2 y 3 corridas por ruta/modo. Las cifras siguientes son las medianas extraídas de los reportes JSON que quedaron en `docs/resultados-lighthouse/`. LCP y TBT están en ms; CLS no tiene unidad; solicitudes y bytes son medianas de los recursos registrados por Lighthouse.
+Corridas ejecutadas en builds locales de producción con Lighthouse 12.8.2 y tres corridas por ruta/modo. La tabla siguiente muestra solo las medianas del build optimizado; la comparación antes/después está arriba y los valores individuales de ambos builds están en [`resultados-lighthouse.csv`](resultados-lighthouse.csv). No se conservaron los reportes individuales. LCP y TBT están en ms; CLS no tiene unidad; solicitudes y bytes son medianas de los recursos registrados por Lighthouse.
 
 | Vista | Modo | LCP mediana (ms) | CLS mediana | TBT mediana (ms) | Solicitudes mediana | Transferidos mediana (bytes) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
@@ -165,4 +101,4 @@ Corridas ejecutadas en el build local de producción (`npm run build` + `npm run
 | `/cuenta` | Móvil | 2694,4 | 0,0000 | 0,0 | 8 | 145433 |
 | `/cuenta` | Escritorio | 880,8 | 0,3500 | 0,0 | 8 | 145433 |
 
-Estos números describen este entorno de laboratorio y no usuarios reales. INP no lo calcula Lighthouse CLI; TBT no se presenta como sustituto. Se observó una interacción de teclado en `/` en escritorio: INP de 40 ms. Es una sola observación exploratoria, sin mediana ni cobertura de las otras rutas, por lo que no completa la medición de INP del protocolo. Los CLS altos observados en desktop en rutas internas necesitan investigación adicional; no se afirman mejoras de CLS. Las corridas individuales, incluidas las variaciones, están disponibles en [`resultados-lighthouse.csv`](resultados-lighthouse.csv).
+Estos números describen este entorno de laboratorio y no usuarios reales. INP no lo calcula Lighthouse CLI; TBT no se presenta como sustituto. Se observó una interacción de teclado en `/` en escritorio: INP de 40 ms. Es una sola observación exploratoria, sin mediana ni cobertura de las otras rutas, por lo que no completa la medición de INP del protocolo. El LCP móvil de inicio bajó de 3661,3 a 3048,6 ms y el LCP de escritorio bajó de 1738,6 a 1128,0 ms. En `/producto/1` de escritorio, en cambio, el LCP subió de 1149,6 a 1471,8 ms y CLS de 0,01 a 0,40; en `/favoritos` y `/cuenta` de escritorio también aumentó CLS. Las rutas internas transfieren menos bytes pero realizan más solicitudes por la división de código. Esos resultados requieren investigación y no se presentan como una mejora uniforme.
