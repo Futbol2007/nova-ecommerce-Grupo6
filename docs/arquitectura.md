@@ -3,19 +3,37 @@
 ## Visión general
 
 ```
-Interfaz (features/*)  →  hooks (useCatalogo, sesión…)  →  services/api.ts  →  DummyJSON
+main.tsx: BrowserRouter
+└─ App.tsx
+   └─ CarritoProvider                     useCarrito      ↔ nova:carrito
+      └─ FavoritosProvider                useFavoritos    ↔ nova:favoritos
+         └─ SesionProvider                useSesion       (token en memoria)
+            ├─ Cabecera + MenuColecciones
+            ├─ Routes
+            │   ├─ /                Destacados + Catalogo
+            │   ├─ /producto/:id    DetalleProducto
+            │   ├─ /pago            Checkout
+            │   ├─ /favoritos       Favoritos
+            │   ├─ /cuenta          VistaCuenta
+            │   └─ /mediciones      RegistroMediciones   ↔ nova:mediciones-rendimiento
+            └─ PiePagina
+
+Vistas → hooks y servicios de cada feature → services/api.ts → DummyJSON
 ```
 
+- **Router**: cada URL decide la vista; la cabecera y el pie quedan fijos. Todas
+  las vistas salvo la del catálogo se cargan de forma diferida (`lazy` + `Suspense`).
+- **Proveedores**: conservan el estado al navegar entre rutas.
 - **Interfaz**: componentes de cada funcionalidad. No hacen `fetch` directamente.
-- **Hooks**: encapsulan el estado de la petición (cargando / éxito / error), la
-  cancelación y el reintento.
+- **Hooks**: encapsulan el estado (por ejemplo cargando / éxito / error, la
+  cancelación y el reintento).
 - **Servicio HTTP** (`services/api.ts`): un solo lugar para la URL base, la
-  codificación de parámetros y la comprobación de `response.ok`.
+  codificación de parámetros y la comprobación de `response.ok`. `pedirJson`
+  hace los GET y `enviarJson` los POST.
 - **Contratos** (`types/`): tipos que comparten todos los grupos.
 
-Planeado por los siguientes grupos: el proveedor del carrito envuelve las vistas
-en `app/App.tsx`; detalle y favoritos comparten el `id` de `Producto`; checkout
-consume el carrito; la cuenta controla el acceso de práctica.
+Detalle y favoritos comparten el `id` de `Producto`; el checkout consume el
+carrito a través de `useBolsa`.
 
 ## Catálogo (grupo 1)
 

@@ -96,6 +96,7 @@ type RespuestaProductos = RespuestaPaginada<Producto>
 | `API_BASE_URL`                           | `https://dummyjson.com`                                                        |
 | `pedirJson<T>(ruta, parametros, signal)` | GET genérico: codifica parámetros, comprueba `response.ok`, acepta `AbortSignal` |
 | `obtenerProductos(consulta, signal)`     | Página del catálogo (`/products`, `/products/search` o `/products/category/…`) |
+| `enviarJson<T>(ruta, cuerpo)`            | POST genérico con cuerpo JSON; comprueba `response.ok`                          |
 | `ErrorHttp`                              | Error con el código HTTP en `.estado`                                          |
 
 Ejemplo para otro grupo (p. ej. detalle):
@@ -106,6 +107,38 @@ import type { Producto } from '../../types/producto'
 
 const producto = await pedirJson<Producto>(`/products/${id}`, {}, signal)
 ```
+
+### Rutas
+
+El router (`BrowserRouter`) está en `src/main.tsx`; las rutas, en `src/app/App.tsx`.
+
+| Ruta            | Vista                | Grupo |
+| --------------- | -------------------- | ----- |
+| `/`             | Portada y catálogo   | 1     |
+| `/producto/:id` | Detalle del producto | 4     |
+| `/pago`         | Checkout             | 3     |
+| `/favoritos`    | Favoritos            | 4     |
+| `/cuenta`       | Acceso y perfil      | 5     |
+| `/mediciones`   | Registro de rendimiento | 6  |
+
+### Proveedores y hooks
+
+Envuelven la cabecera, las rutas y el pie en `App.tsx`.
+
+| Proveedor           | Hook           | Qué comparte                                | Grupo |
+| ------------------- | -------------- | ------------------------------------------- | ----- |
+| `CarritoProvider`   | `useCarrito`   | Líneas, unidades, total y panel de la bolsa | 2     |
+| `FavoritosProvider` | `useFavoritos` | Ids de los productos guardados              | 4     |
+| `SesionProvider`    | `useSesion`    | Sesión de práctica (token solo en memoria)  | 5     |
+
+### Claves de `localStorage`
+
+| Clave                         | Contenido                         | Grupo |
+| ----------------------------- | --------------------------------- | ----- |
+| `nova:ultima-busqueda`        | Filtros del catálogo              | 1     |
+| `nova:carrito`                | Líneas de la bolsa                | 2     |
+| `nova:favoritos`              | Ids de productos, p. ej. `[99,7]` | 4     |
+| `nova:mediciones-rendimiento` | Mediciones registradas a mano     | 6     |
 
 ### Consulta del catálogo
 
