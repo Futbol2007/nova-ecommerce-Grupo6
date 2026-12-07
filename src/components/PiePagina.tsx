@@ -1,4 +1,5 @@
 import { Logo } from './Logo'
+import { Link } from 'react-router'
 
 const REPOSITORIO = 'https://github.com/Sperezz33/nova-ecommerce#readme'
 
@@ -16,6 +17,9 @@ export function PiePagina() {
           <a href={REPOSITORIO} target="_blank" rel="noreferrer" className="pie__enlace">
             Cómo construimos esta tienda
           </a>
+          <Link to="/mediciones" className="pie__enlace">
+            Mediciones de rendimiento
+          </Link>
         </div>
       </div>
     </footer>
