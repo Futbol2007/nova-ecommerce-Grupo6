@@ -6,6 +6,7 @@ Este protocolo compara el build de producción integrado con el mismo build desp
 
 - Navegador observado en este equipo: Google Chrome **158.0.8127.38** en Windows. Comprueba la versión de tu equipo en `chrome://version` y anótala al completar resultados.
 - Herramienta de laboratorio: Lighthouse **12.8.2**, lanzado por CLI en Chrome incógnito/headless.
+- Navegador de auditoría: Headless Chrome **158.0.0.0** (`Mozilla/5.0 (Windows NT 10.0; Win64; x64) ... HeadlessChrome/158.0.0.0`). En móvil, Lighthouse emula `moto g power (2022)` con user agent Android 11.
 - Dispositivo móvil: emulación móvil de Lighthouse con throttling simulado (`mobile`, `simulate`).
 - Escritorio: preset `desktop`, throttling `provided` (sin throttling simulado).
 - Corridas: **3 por cada ruta y modo**. Reporta la mediana, no la mejor corrida.
@@ -118,7 +119,7 @@ Los números salen de `npm run build` (Vite 8.4.1), no de Lighthouse ni de una i
 
 El catálogo conserva los mismos 8 productos por página, pero reduce la proyección de **11 a 7 campos**. Antes solicitaba `id,title,description,category,price,discountPercentage,rating,stock,brand,thumbnail,images`; ahora solicita `id,title,category,price,rating,stock,thumbnail`. Los 7 campos mantienen la tarjeta y el agregado a la bolsa; la ficha continúa pidiendo los datos completos al abrirse. El número de campos cambió de 11 a 7; los bytes transferidos de esta respuesta aún requieren una medición en DevTools, así que no se atribuye una reducción en bytes todavía.
 
-LCP, CLS, INP, solicitudes y bytes de red quedan pendientes de completar con corridas locales reproducibles. No se reportan números de Lighthouse inventados: en el entorno de preparación Chrome no pudo conectar al puerto local de `vite preview` y no hubo conexión a DummyJSON desde el entorno de comandos. Completa el panel **Mediciones de rendimiento** y la tabla siguiente al correr el protocolo en una sesión local.
+Se ejecutaron las 24 auditorías del protocolo sobre el build de producción. Sus medianas posteriores a las mejoras están en la tabla de resultados al final, y las 24 filas individuales se conservan en [`resultados-lighthouse.csv`](resultados-lighthouse.csv). No se obtuvo una línea base Lighthouse comparable anterior a los cambios, así que las mejoras de Lighthouse antes/después siguen pendientes. La tabla siguiente sirve para completar esa comparación cuando se mida el build base con el mismo equipo y condiciones.
 
 | Vista | Modo | LCP antes / después (ms) | CLS antes / después | INP antes / después (ms) | TBT antes / después (ms) | Condiciones |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
@@ -148,3 +149,20 @@ LCP, CLS, INP, solicitudes y bytes de red quedan pendientes de completar con cor
 - [React `lazy`](https://react.dev/reference/react/lazy)
 - [Selección de campos en DummyJSON](https://dummyjson.com/docs/products)
 - [Lighthouse CLI](https://github.com/GoogleChrome/lighthouse#using-the-node-cli)
+
+## Resultados Lighthouse del build optimizado
+
+Corridas ejecutadas en el build local de producción (`npm run build` + `npm run preview`, puerto 4173), con Lighthouse 12.8.2 y 3 corridas por ruta/modo. Las cifras siguientes son las medianas extraídas de los reportes JSON que quedaron en `docs/resultados-lighthouse/`. LCP y TBT están en ms; CLS no tiene unidad; solicitudes y bytes son medianas de los recursos registrados por Lighthouse.
+
+| Vista | Modo | LCP mediana (ms) | CLS mediana | TBT mediana (ms) | Solicitudes mediana | Transferidos mediana (bytes) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| `/` | Móvil | 3048,6 | 0,0000 | 0,0 | 15 | 198932 |
+| `/` | Escritorio | 1128,0 | 0,0100 | 0,0 | 18 | 222434 |
+| `/producto/1` | Móvil | 3811,2 | 0,0000 | 0,0 | 11 | 211970 |
+| `/producto/1` | Escritorio | 1471,8 | 0,4000 | 0,0 | 11 | 211967 |
+| `/favoritos` | Móvil | 2736,1 | 0,0000 | 0,0 | 9 | 146007 |
+| `/favoritos` | Escritorio | 913,1 | 0,1100 | 0,0 | 9 | 146007 |
+| `/cuenta` | Móvil | 2694,4 | 0,0000 | 0,0 | 8 | 145433 |
+| `/cuenta` | Escritorio | 880,8 | 0,3500 | 0,0 | 8 | 145433 |
+
+Estos números describen este entorno de laboratorio y no usuarios reales. INP no lo calcula Lighthouse CLI; TBT no se presenta como sustituto. Se observó una interacción de teclado en `/` en escritorio: INP de 40 ms. Es una sola observación exploratoria, sin mediana ni cobertura de las otras rutas, por lo que no completa la medición de INP del protocolo. Los CLS altos observados en desktop en rutas internas necesitan investigación adicional; no se afirman mejoras de CLS. Las corridas individuales, incluidas las variaciones, están disponibles en [`resultados-lighthouse.csv`](resultados-lighthouse.csv).
