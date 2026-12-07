@@ -38,7 +38,16 @@ script.onload = () => webVitals.onINP(console.log, { reportAllChanges: true });
 document.head.appendChild(script);
 ```
 
-Este INP es una observación de laboratorio con interacciones elegidas, no una estadística de campo. El codelab oficial explica la medición y sus límites: [Medir INP con web-vitals](https://web.dev/codelabs/measuring-inp). Ver también [Web Vitals](https://web.dev/articles/vitals).
+Se registró una muestra exploratoria en cada vista del build optimizado. Solo se hizo una corrida por vista y las interacciones fueron distintas; estos valores no son medianas ni se deben comparar entre sí. El viewport varió al acoplar DevTools.
+
+| Vista | INP observado (ms) | Interacción observada | Corridas |
+| --- | ---: | --- | ---: |
+| `/` | 40 | Escritura en el buscador del catálogo | 1 |
+| `/producto/1` | 48 | Clic en «Agregar» | 1 |
+| `/favoritos` | 8 | Clic en «Explorar colección» sin favoritos guardados | 1 |
+| `/cuenta` | 24 | Clic y escritura en el buscador del encabezado | 1 |
+
+Estos valores son laboratorio con interacciones elegidas, no estadística de campo. No hay suficientes datos de usuarios reales para informar INP de campo. El codelab oficial explica la medición y sus límites: [Medir INP con web-vitals](https://web.dev/codelabs/measuring-inp). Ver también [Web Vitals](https://web.dev/articles/vitals).
 
 ## Solicitudes, bytes y percepción
 
@@ -55,7 +64,7 @@ Los números salen de `npm run build` (Vite 8.4.1), no de Lighthouse ni de una i
 
 El catálogo conserva los mismos 8 productos por página, pero reduce la proyección de **11 a 7 campos**. Antes solicitaba `id,title,description,category,price,discountPercentage,rating,stock,brand,thumbnail,images`; ahora solicita `id,title,category,price,rating,stock,thumbnail`. Los 7 campos mantienen la tarjeta y el agregado a la bolsa; la ficha continúa pidiendo los datos completos al abrirse. El número de campos cambió de 11 a 7; los bytes transferidos de esta respuesta aún requieren una medición en DevTools, así que no se atribuye una reducción en bytes todavía.
 
-Se comparó el build base de la revisión `36a85a9` (antes de las optimizaciones del grupo 6) con el build optimizado `46a043a`. Ambos usan el mismo `package-lock.json`, dataset y tamaño de página; cada vista/modo tuvo tres auditorías Lighthouse y se reporta la mediana. El CSV contiene las 48 corridas individuales, con la revisión identificada en cada fila. Lighthouse es laboratorio, no hay datos de campo disponibles para esta tienda. No se obtuvo una mediana de INP comparable; la única observación fue exploratoria.
+Se comparó el build base de la revisión `36a85a9` (antes de las optimizaciones del grupo 6) con el build optimizado `46a043a`. Ambos usan el mismo `package-lock.json`, dataset y tamaño de página; cada vista/modo tuvo tres auditorías Lighthouse y se reporta la mediana. El CSV contiene las 48 corridas individuales, con la revisión identificada en cada fila. Lighthouse es laboratorio, no hay datos de campo disponibles para esta tienda. INP tiene una sola muestra exploratoria por vista, no una mediana ni una comparación antes/después.
 
 | Vista | Modo | LCP antes / después (ms) | CLS antes / después | INP antes / después (ms) | TBT antes / después (ms) | Condiciones |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
@@ -101,4 +110,4 @@ Corridas ejecutadas en builds locales de producción con Lighthouse 12.8.2 y tre
 | `/cuenta` | Móvil | 2694,4 | 0,0000 | 0,0 | 8 | 145433 |
 | `/cuenta` | Escritorio | 880,8 | 0,3500 | 0,0 | 8 | 145433 |
 
-Estos números describen este entorno de laboratorio y no usuarios reales. INP no lo calcula Lighthouse CLI; TBT no se presenta como sustituto. Se observó una interacción de teclado en `/` en escritorio: INP de 40 ms. Es una sola observación exploratoria, sin mediana ni cobertura de las otras rutas, por lo que no completa la medición de INP del protocolo. El LCP móvil de inicio bajó de 3661,3 a 3048,6 ms y el LCP de escritorio bajó de 1738,6 a 1128,0 ms. En `/producto/1` de escritorio, en cambio, el LCP subió de 1149,6 a 1471,8 ms y CLS de 0,01 a 0,40; en `/favoritos` y `/cuenta` de escritorio también aumentó CLS. Las rutas internas transfieren menos bytes pero realizan más solicitudes por la división de código. Esos resultados requieren investigación y no se presentan como una mejora uniforme.
+Estos números describen este entorno de laboratorio y no usuarios reales. INP no lo calcula Lighthouse CLI; TBT no se presenta como sustituto. Las cuatro muestras exploratorias de INP están arriba; al ser una sola por vista, sin mediana y con interacciones distintas, no completan una comparación de INP antes/después. El LCP móvil de inicio bajó de 3661,3 a 3048,6 ms y el LCP de escritorio bajó de 1738,6 a 1128,0 ms. En `/producto/1` de escritorio, en cambio, el LCP subió de 1149,6 a 1471,8 ms y CLS de 0,01 a 0,40; en `/favoritos` y `/cuenta` de escritorio también aumentó CLS. Las rutas internas transfieren menos bytes pero realizan más solicitudes por la división de código. Esos resultados requieren investigación y no se presentan como una mejora uniforme.
