@@ -19,6 +19,16 @@ type Respuesta =
   | { clave: string; error: string }
 
 /**
+ * Traduce el error a un mensaje en español. Sin conexión, fetch lanza un
+ * TypeError con un texto del navegador en inglés ("Failed to fetch").
+ */
+function mensajeDeError(causa: unknown): string {
+  if (causa instanceof TypeError) return 'No pudimos conectar con el servidor. Revisa tu conexión.'
+  if (causa instanceof Error) return causa.message
+  return 'Error desconocido.'
+}
+
+/**
  * Hook del catálogo: la vista le dice QUÉ quiere (término, colección, orden,
  * precio, página) y el hook se encarga de CÓMO conseguirlo (petición, estados
  * y cancelación).
@@ -56,7 +66,7 @@ export function useCatalogo(consulta: ConsultaCatalogo): ResultadoCatalogo {
         if (controlador.signal.aborted) return
         setRespuesta({
           clave,
-          error: causa instanceof Error ? causa.message : 'Error desconocido.',
+          error: mensajeDeError(causa),
         })
       })
 
