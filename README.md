@@ -12,7 +12,9 @@ compartidos, y coordina la integración.
 
 ## 1. Instalar y ejecutar en VS Code
 
-Requisitos: [Node.js 20 o superior](https://nodejs.org) y [Git](https://git-scm.com).
+Requisitos: [Node.js](https://nodejs.org) 20.19 o superior (recomendado 22, el de `.nvmrc`)
+y [Git](https://git-scm.com). En VS Code instalen la extensión **EditorConfig** (la sugiere
+al abrir el proyecto) para respetar el formato de `.editorconfig`.
 
 ```bash
 git clone https://github.com/<tu-usuario>/nova-ecommerce.git   # tu fork
@@ -30,6 +32,8 @@ npm run dev           # http://localhost:5173
 | `npm run preview` | Sirve el build de producción               |
 
 Antes de abrir un pull request, `npm run build` y `npm run lint` deben pasar sin errores.
+Al abrir el PR, GitHub Actions los vuelve a correr solo (`.github/workflows/ci.yml`)
+y el PR muestra ✅ o ❌; el grupo 1 igual revisa cada PR a mano.
 
 ---
 
@@ -37,23 +41,28 @@ Antes de abrir un pull request, `npm run build` y `npm run lint` deben pasar sin
 
 ```
 nova-ecommerce/
+├── .github/workflows/  ci.yml: build y lint automáticos en cada PR
 ├── src/
-│   ├── app/            App.tsx: rutas y proveedores
-│   ├── components/     interfaz compartida (Cabecera, formato de precios)
+│   ├── main.tsx        punto de entrada: BrowserRouter > App
+│   ├── app/            App.tsx: proveedores, cabecera y rutas
+│   ├── components/     interfaz compartida (Cabecera, Logo, formato de precios)
 │   ├── features/
-│   │   ├── catalogo/   grupo 1: búsqueda, paginación, useCatalogo
-│   │   ├── carrito/    grupo 2
-│   │   ├── checkout/   grupo 3
-│   │   ├── detalle/    grupo 4
-│   │   └── cuenta/     grupo 5
+│   │   ├── catalogo/   grupo 1: búsqueda, filtros, paginación, useCatalogo
+│   │   ├── carrito/    grupo 2: CarritoProvider, bolsa lateral
+│   │   ├── checkout/   grupo 3: formulario de pago y confirmación
+│   │   ├── detalle/    grupo 4: detalle de producto y favoritos
+│   │   ├── cuenta/     grupo 5: login y sesión de prueba
+│   │   └── mediciones/ grupo 6: registro de mediciones de rendimiento
 │   ├── services/       api.ts: cliente HTTP compartido
 │   ├── types/          producto.ts: contratos compartidos
 │   └── styles/         estilos globales de la tienda
-├── docs/               arquitectura y mediciones
+├── docs/               arquitectura.md y mediciones.md (grupo 6)
+├── .editorconfig       formato común (LF, 2 espacios, salto final)
+├── .nvmrc              versión de Node recomendada
 └── README.md
 ```
 
-Flujo de datos: **Interfaz → hooks (catálogo, sesión…) → `services/api.ts` → DummyJSON**.
+Flujo de datos: **Interfaz → hooks y proveedores (catálogo, carrito, favoritos, sesión) → `services/api.ts` → DummyJSON**.
 Más detalle en [`docs/arquitectura.md`](docs/arquitectura.md).
 
 ---
@@ -91,13 +100,13 @@ type RespuestaProductos = RespuestaPaginada<Producto>
 
 ### `src/services/api.ts`
 
-| Exportación                              | Uso                                                                            |
-| ---------------------------------------- | ------------------------------------------------------------------------------ |
-| `API_BASE_URL`                           | `https://dummyjson.com`                                                        |
-| `pedirJson<T>(ruta, parametros, signal)` | GET genérico: codifica parámetros, comprueba `response.ok`, acepta `AbortSignal` |
-| `obtenerProductos(consulta, signal)`     | Página del catálogo (`/products`, `/products/search` o `/products/category/…`) |
-| `enviarJson<T>(ruta, cuerpo)`            | POST genérico con cuerpo JSON; comprueba `response.ok`                          |
-| `ErrorHttp`                              | Error con el código HTTP en `.estado`                                          |
+| Exportación                                          | Uso                                                                                  |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `API_BASE_URL`                                       | `https://dummyjson.com`                                                              |
+| `pedirJson<T>(ruta, parametros, signal, cabeceras?)` | GET genérico: codifica parámetros, comprueba `response.ok`, acepta `AbortSignal` y cabeceras opcionales (p. ej. `Authorization: Bearer …`) |
+| `enviarJson<T>(ruta, cuerpo)`                        | POST con cuerpo JSON; comprueba `response.ok` igual que `pedirJson` (checkout y login) |
+| `obtenerProductos(consulta, signal)`                 | Página del catálogo (`/products`, `/products/search` o `/products/category/…`)       |
+| `ErrorHttp`                                          | Error con el código HTTP en `.estado` (p. ej. 404, 400, 401)                         |
 
 Ejemplo para otro grupo (p. ej. detalle):
 
@@ -107,38 +116,6 @@ import type { Producto } from '../../types/producto'
 
 const producto = await pedirJson<Producto>(`/products/${id}`, {}, signal)
 ```
-
-### Rutas
-
-El router (`BrowserRouter`) está en `src/main.tsx`; las rutas, en `src/app/App.tsx`.
-
-| Ruta            | Vista                | Grupo |
-| --------------- | -------------------- | ----- |
-| `/`             | Portada y catálogo   | 1     |
-| `/producto/:id` | Detalle del producto | 4     |
-| `/pago`         | Checkout             | 3     |
-| `/favoritos`    | Favoritos            | 4     |
-| `/cuenta`       | Acceso y perfil      | 5     |
-| `/mediciones`   | Registro de rendimiento | 6  |
-
-### Proveedores y hooks
-
-Envuelven la cabecera, las rutas y el pie en `App.tsx`.
-
-| Proveedor           | Hook           | Qué comparte                                | Grupo |
-| ------------------- | -------------- | ------------------------------------------- | ----- |
-| `CarritoProvider`   | `useCarrito`   | Líneas, unidades, total y panel de la bolsa | 2     |
-| `FavoritosProvider` | `useFavoritos` | Ids de los productos guardados              | 4     |
-| `SesionProvider`    | `useSesion`    | Sesión de práctica (token solo en memoria)  | 5     |
-
-### Claves de `localStorage`
-
-| Clave                         | Contenido                         | Grupo |
-| ----------------------------- | --------------------------------- | ----- |
-| `nova:ultima-busqueda`        | Filtros del catálogo              | 1     |
-| `nova:carrito`                | Líneas de la bolsa                | 2     |
-| `nova:favoritos`              | Ids de productos, p. ej. `[99,7]` | 4     |
-| `nova:mediciones-rendimiento` | Mediciones registradas a mano     | 6     |
 
 ### Consulta del catálogo
 
@@ -177,8 +154,54 @@ const { productos, total, totalPaginas, estado, error, reintentar } =
 ```
 
 Otros: `formatearPrecio(valor)` en `src/components/formato.ts` ("USD 99,99").
-Los filtros se guardan en `localStorage` con la clave `nova:ultima-busqueda`.
-Si guardan algo en `localStorage`, usen el prefijo `nova:`.
+Los filtros se guardan en `localStorage` (ver [claves](#claves-de-localstorage)).
+
+### Rutas
+
+El router está en `main.tsx` (`BrowserRouter`) y las rutas en `app/App.tsx`.
+La cabecera y el pie no cambian al navegar. Salvo `/`, cada vista se carga
+con `React.lazy` al entrar a su ruta (grupo 6); mientras llega se ve
+"Cargando vista…". Una vista nueva se agrega igual:
+
+```tsx
+const MiVista = lazy(() => import('../features/…/MiVista').then((m) => ({ default: m.MiVista })))
+```
+
+| Ruta            | Vista                                   | Grupo |
+| --------------- | --------------------------------------- | ----- |
+| `/`             | Destacados y catálogo                   | 1     |
+| `/producto/:id` | Detalle del producto (404 si no existe) | 4     |
+| `/favoritos`    | Productos guardados                     | 4     |
+| `/pago`         | Checkout y confirmación del pedido      | 3     |
+| `/cuenta`       | Login de prueba y perfil                | 5     |
+| `/mediciones`   | Registro de mediciones de rendimiento   | 6     |
+
+Para enlazar usen `<Link to="…">` de `react-router`, no `<a href>` (recargaría la página).
+
+### Estado compartido (proveedores y hooks)
+
+En `App.tsx` los proveedores envuelven la cabecera, las rutas y el pie:
+`CarritoProvider > FavoritosProvider > SesionProvider`. Cualquier vista puede
+usar sus hooks; fuera del proveedor lanzan un error.
+
+| Hook               | Grupo | Archivo                                | Qué da                                                                                           |
+| ------------------ | ----- | -------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `useCarrito()`     | 2     | `features/carrito/contextoCarrito.ts`  | `lineas`, `unidades`, `total`, `cantidadDe(id)`, `agregar`, `cambiarCantidad`, `retirar`, `vaciar`, `abrirPanel`, `cerrarPanel` |
+| `useFavoritos()`   | 4     | `features/detalle/contextoFavoritos.ts` | `ids`, `esFavorito(id)`, `agregar`, `quitar`, `alternar`                                          |
+| `useSesion()`      | 5     | `features/cuenta/contextoSesion.ts`    | `estado`, `perfil`, `haySesion`, `iniciarSesion`, `verificarPerfil`, `cerrarSesion`             |
+
+### Claves de `localStorage`
+
+Todas llevan el prefijo `nova:`. Si guardan algo nuevo, usen ese prefijo.
+
+| Clave                  | Qué guarda                                  | Grupo |
+| ---------------------- | ------------------------------------------- | ----- |
+| `nova:ultima-busqueda` | Filtros del catálogo                        | 1     |
+| `nova:carrito`         | Líneas de la bolsa                          | 2     |
+| `nova:favoritos`       | IDs de productos favoritos (`[99, 121, 7]`) | 4     |
+| `nova:mediciones-rendimiento` | Mediciones escritas a mano en `/mediciones` | 6 |
+
+La sesión **no** se guarda: el token vive solo en memoria (ver [Sesión](#sesión-de-prueba)).
 
 ---
 
@@ -189,16 +212,16 @@ opcionales para que **nadie tenga que editar la tarjeta** al agregarle botones:
 
 | Prop          | Dónde aparece                              | Para quién                                   |
 | ------------- | ------------------------------------------ | -------------------------------------------- |
-| `acciones`    | Junto al precio (se acomodan en fila)      | Grupo 2 (botón Agregar, ya integrado)        |
-| `sobreImagen` | Esquina superior derecha de la imagen      | Grupo 4 (favorito, opcional en el catálogo)  |
+| `acciones`    | Junto al precio (se acomodan en fila)      | Grupo 2 (botón Agregar)                      |
+| `sobreImagen` | Esquina superior derecha de la imagen      | Grupo 4 (corazón de favorito en `/favoritos`) |
 
-Cada grupo crea su botón **en su propia carpeta** y solo lo pasa desde
-`src/features/catalogo/Catalogo.tsx`, donde se dibujan las tarjetas:
+Cada grupo crea su botón **en su propia carpeta** y solo lo pasa a la tarjeta
+desde la vista que la dibuja (`Catalogo.tsx` o `Favoritos.tsx`):
 
 ```tsx
 <TarjetaProducto
   producto={producto}
-  sobreImagen={<BotonFavorito id={producto.id} />}   // grupo 4 (opcional)
+  sobreImagen={<BotonFavorito id={producto.id} />}   // grupo 4
   acciones={<BotonAgregar producto={producto} />}    // grupo 2
 />
 ```
@@ -206,11 +229,40 @@ Cada grupo crea su botón **en su propia carpeta** y solo lo pasa desde
 Si se necesita más de un botón en el mismo espacio, se agrupan en un
 fragmento: `acciones={<><BotonA /><BotonB /></>}`.
 
+### Acciones de la cabecera
+
+`Cabecera` recibe la prop `acciones`, que se dibuja a la derecha del buscador.
+Hoy tiene, en este orden: **favoritos** (grupo 4), **bolsa** (grupo 2) y **cuenta**
+(grupo 5). Los estilos del espacio (`.cabecera__acciones`) están en
+`styles/global.css` y funcionan con cualquier botón, también en móvil.
+
 ### Favoritos
 
-Los favoritos los implementa el **grupo 4**: una lista de IDs numéricos en
-`localStorage` con la clave `nova:favoritos` (por ejemplo `[99, 121, 7]`) y un
-solo hook para leerla y cambiarla.
+Los implementa el **grupo 4**: una lista de IDs numéricos en `nova:favoritos`
+y el hook `useFavoritos()`. La vista `/favoritos` pide cada producto por su ID
+y omite los que ya no existen (404).
+
+### Sesión de prueba
+
+La implementa el **grupo 5** en `/cuenta`:
+
+- Login con `POST /auth/login` y perfil con `GET /auth/me` (`Authorization: Bearer`).
+- Usuario de prueba de DummyJSON: `emilys` / `emilyspass`. No usen credenciales reales.
+- El token vive **solo en memoria** (`useRef` en `SesionProvider`): no se muestra,
+  no va a `localStorage` y se pierde al recargar.
+- `useSesion().estado`: `'invitado' | 'comprobando' | 'autenticado' |
+  'credenciales-incorrectas' | 'sesion-invalida' | 'error-conexion'`.
+- "Cerrar sesión local" borra el estado del navegador; no revoca el token en el servidor.
+
+### Rendimiento
+
+Lo trabaja el **grupo 6**. El protocolo (build de producción, Lighthouse,
+`web-vitals` para INP, 3 corridas y mediana) y los resultados están en
+[`docs/mediciones.md`](docs/mediciones.md). La vista `/mediciones` sirve
+para anotar los valores antes y después.
+
+Mejora aplicada: carga diferida de rutas. El JS que descarga la portada pasó
+de 422 kB a 288 kB (131 → 91 kB con gzip), según `npm run build`.
 
 ---
 
