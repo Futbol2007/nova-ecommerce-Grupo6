@@ -32,7 +32,12 @@ type Registros = Record<string, Valor>
 function leerRegistros(): Registros {
   try {
     const guardado = localStorage.getItem(CLAVE)
-    return guardado ? (JSON.parse(guardado) as Registros) : {}
+    if (!guardado) return {}
+
+    const datos: unknown = JSON.parse(guardado)
+    if (typeof datos !== 'object' || datos === null || Array.isArray(datos)) return {}
+
+    return datos as Registros
   } catch {
     return {}
   }
@@ -43,7 +48,12 @@ function claveDe(ruta: string, modo: string, metrica: string) {
 }
 
 function idDeVista(ruta: string) {
-  return ruta === '/' ? 'inicio' : ruta.replaceAll('/', '-')
+  return ruta === '/' ? 'inicio' : ruta.split('/').filter(Boolean).join('-')
+}
+
+function nombreCampo(campo: Campo) {
+  if (campo === 'despues') return 'Después'
+  return campo === 'antes' ? 'Antes' : 'Condiciones'
 }
 
 export function RegistroMediciones() {
@@ -97,7 +107,7 @@ export function RegistroMediciones() {
                       <th scope="row"><strong>{metrica.nombre}</strong><span>{metrica.unidad} · {metrica.origen}</span></th>
                       {(['antes', 'despues', 'condiciones'] as const).map((campo) => (
                         <td key={campo}>
-                          <label className="sr-only" htmlFor={`${clave}-${campo}`}>{campo} · {vista.nombre} · {modo.nombre} · {metrica.nombre}</label>
+                          <label className="sr-only" htmlFor={`${clave}-${campo}`}>{nombreCampo(campo)} · {vista.nombre} · {modo.nombre} · {metrica.nombre}</label>
                           <input
                             id={`${clave}-${campo}`}
                             type={campo === 'condiciones' ? 'text' : 'number'}

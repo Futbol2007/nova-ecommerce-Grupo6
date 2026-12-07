@@ -25,6 +25,24 @@ npm run build
 npm run preview -- --host 127.0.0.1 --port 4173
 ```
 
+Para repetir la comparación con los mismos builds, ejecuta primero el bloque anterior en `36a85a9` (base), detén el servidor con `Ctrl+C` y repítelo en `46a043a` (optimizado):
+
+```bash
+git switch --detach 36a85a9
+npm ci
+npm run build
+npm run preview -- --host 127.0.0.1 --port 4173
+```
+
+```bash
+git switch --detach 46a043a
+npm ci
+npm run build
+npm run preview -- --host 127.0.0.1 --port 4173
+```
+
+Al terminar, detén `preview` con `Ctrl+C` y vuelve a tu rama de trabajo con `git switch grupo-6/validar-registros-mediciones`.
+
 En Chrome incógnito, abre `http://127.0.0.1:4173/`. Abre DevTools con **F12**, elige **Lighthouse** (si no aparece, búscala en **»**) y ejecuta una auditoría de rendimiento en modo móvil. Repite tres veces y anota LCP, CLS y TBT de cada informe. Haz lo mismo en escritorio y para `/producto/1`, `/favoritos` y `/cuenta`. Calcula la mediana de cada métrica por ruta y modo. Mantén el mismo equipo, red, estado de caché y configuración para comparar antes y después. No es necesario guardar los informes individuales.
 
 ## Medir INP
@@ -64,9 +82,9 @@ Los números salen de `npm run build` (Vite 8.4.1), no de Lighthouse ni de una i
 
 El catálogo conserva los mismos 8 productos por página, pero reduce la proyección de **11 a 7 campos**. Antes solicitaba `id,title,description,category,price,discountPercentage,rating,stock,brand,thumbnail,images`; ahora solicita `id,title,category,price,rating,stock,thumbnail`. Los 7 campos mantienen la tarjeta y el agregado a la bolsa; la ficha continúa pidiendo los datos completos al abrirse. El número de campos cambió de 11 a 7; los bytes transferidos de esta respuesta aún requieren una medición en DevTools, así que no se atribuye una reducción en bytes todavía.
 
-Se comparó el build base de la revisión `36a85a9` (antes de las optimizaciones del grupo 6) con el build optimizado `46a043a`. Ambos usan el mismo `package-lock.json`, dataset y tamaño de página; cada vista/modo tuvo tres auditorías Lighthouse y se reporta la mediana. El CSV contiene las 48 corridas individuales, con la revisión identificada en cada fila. Lighthouse es laboratorio, no hay datos de campo disponibles para esta tienda. INP tiene una sola muestra exploratoria por vista, no una mediana ni una comparación antes/después.
+Se comparó el build base de la revisión `36a85a9` (antes de las optimizaciones del grupo 6) con el build optimizado `46a043a`. Ambos usan el mismo `package-lock.json`, dataset y tamaño de página; cada vista/modo tuvo tres auditorías Lighthouse y se reporta la mediana. Los informes individuales no se conservaron; esta página contiene las medianas de las 48 corridas (4 vistas × 2 modos × 2 builds × 3 corridas). Lighthouse es laboratorio y no hay datos de campo suficientes para informar INP de usuarios reales. Las muestras exploratorias de INP del build optimizado que aparecen arriba no son una mediana ni una comparación antes/después.
 
-| Vista | Modo | LCP antes / después (ms) | CLS antes / después | INP antes / después (ms) | TBT antes / después (ms) | Condiciones |
+| Vista | Modo | LCP antes / después (ms) | CLS antes / después | INP de campo antes / después | TBT antes / después (ms) | Condiciones |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
 | `/` | móvil | 3661,3 / 3048,6 | 0,0000 / 0,0000 | — / — | 220,0 / 0,0 | Tres corridas; Lighthouse móvil simulado |
 | `/` | escritorio | 1738,6 / 1128,0 | 0,0100 / 0,0100 | — / — | 0,0 / 0,0 | Tres corridas; preset desktop |
@@ -97,7 +115,7 @@ Se comparó el build base de la revisión `36a85a9` (antes de las optimizaciones
 
 ## Resultados Lighthouse del build optimizado
 
-Corridas ejecutadas en builds locales de producción con Lighthouse 12.8.2 y tres corridas por ruta/modo. La tabla siguiente muestra solo las medianas del build optimizado; la comparación antes/después está arriba y los valores individuales de ambos builds están en [`resultados-lighthouse.csv`](resultados-lighthouse.csv). No se conservaron los reportes individuales. LCP y TBT están en ms; CLS no tiene unidad; solicitudes y bytes son medianas de los recursos registrados por Lighthouse.
+Corridas ejecutadas en builds locales de producción con Lighthouse 12.8.2 y tres corridas por ruta/modo. La tabla siguiente muestra solo las medianas del build optimizado; la comparación antes/después está arriba. No se conservaron los reportes individuales. LCP y TBT están en ms; CLS no tiene unidad; solicitudes y bytes son medianas de los recursos registrados por Lighthouse.
 
 | Vista | Modo | LCP mediana (ms) | CLS mediana | TBT mediana (ms) | Solicitudes mediana | Transferidos mediana (bytes) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
@@ -110,4 +128,4 @@ Corridas ejecutadas en builds locales de producción con Lighthouse 12.8.2 y tre
 | `/cuenta` | Móvil | 2694,4 | 0,0000 | 0,0 | 8 | 145433 |
 | `/cuenta` | Escritorio | 880,8 | 0,3500 | 0,0 | 8 | 145433 |
 
-Estos números describen este entorno de laboratorio y no usuarios reales. INP no lo calcula Lighthouse CLI; TBT no se presenta como sustituto. Las cuatro muestras exploratorias de INP están arriba; al ser una sola por vista, sin mediana y con interacciones distintas, no completan una comparación de INP antes/después. El LCP móvil de inicio bajó de 3661,3 a 3048,6 ms y el LCP de escritorio bajó de 1738,6 a 1128,0 ms. En `/producto/1` de escritorio, en cambio, el LCP subió de 1149,6 a 1471,8 ms y CLS de 0,01 a 0,40; en `/favoritos` y `/cuenta` de escritorio también aumentó CLS. Las rutas internas transfieren menos bytes pero realizan más solicitudes por la división de código. Esos resultados requieren investigación y no se presentan como una mejora uniforme.
+Estos números describen este entorno de laboratorio y no usuarios reales. INP no lo calcula Lighthouse CLI; TBT no se presenta como sustituto. La tabla deja INP de campo sin valor porque no hay suficientes visitas reales con interacciones para obtener una muestra representativa. Las cuatro muestras exploratorias de INP están arriba; al ser una sola por vista, solo del build optimizado y con interacciones distintas, no completan una comparación antes/después. El LCP móvil de inicio bajó de 3661,3 a 3048,6 ms y el LCP de escritorio bajó de 1738,6 a 1128,0 ms. En `/producto/1` de escritorio, en cambio, el LCP subió de 1149,6 a 1471,8 ms y CLS de 0,01 a 0,40; en `/favoritos` y `/cuenta` de escritorio también aumentó CLS. Las rutas internas transfieren menos bytes pero realizan más solicitudes por la división de código. Esos resultados requieren investigación y no se presentan como una mejora uniforme.
